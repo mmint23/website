@@ -59,6 +59,12 @@ gehen in der Adresse mit und beim Zurückkommen wieder zurück):
   und Drehzahl, in Wirklichkeit 3000 U/min, dargestellt stark verlangsamt), dem Vergleich mit dem Windrad („Was ist
   gleich, was ist anders?“) und Knöpfen zum Innenpolgenerator, zum Generator-Modell und zurück zum Windpark. Man kann
   sich um das Kraftwerk herumdrehen und heranzoomen; abends brennt im Kraftwerk Hallenlicht.
+- **Transformatoren an der Hochspannungsleitung** (unter „Weitere Einstellungen“ → „Hochspannungsleitung“): zwei
+  Knöpfe bauen je ein Umspannwerk ein oder aus – „davor“ am Windpark vor dem ersten Mast, „danach“ am Dorfrand neben
+  dem letzten Mast. Jedes ist ein eingezäunter Schotterplatz mit Transformator (Kessel mit Kühlrippen,
+  Ausdehnungsgefäß, vier Durchführungen) und einem Portal, an dem die Seile vom Mast ankommen; darüber das Schild
+  „Transformator“ (bleibt auf dem Bildschirm gleich groß). Spannungswerte zeigt die Simulation bewusst nicht. Bleibt im
+  Tab eingebaut, auch nach dem Wechsel zu einer anderen Simulation.
 - **Knopf „Frage“** (klein, unter der Uhrzeit, auch in der Startansicht): blendet groß über der Landschaft die
   Leitfrage ein: „Wie wandelt das Windrad die Bewegungsenergie des Windes in elektrische Energie um?“ Die Frage lässt
   sich mit Finger oder Maus dorthin ziehen, wo sie stören soll (bleibt dort, solange die Seite offen ist). Noch ein
@@ -108,6 +114,7 @@ generator-windpark/
 │   ├── szene.js        # Renderer, Kamera, Einstellungen je Ansicht
 │   ├── landschaft.js   # Gelände, Windräder (mit Innenleben der Gondel), Dorf, betretbare Häuser, Stromleitung, Windstreifen
 │   ├── tageszeit.js    # Uhrzeit: Sonnenstand, Himmel, Licht, Lichter im Dorf, Befeuerung der Windräder
+│   ├── umspannwerk.js  # Umspannwerke (Transformatoren) vor und nach der Hochspannungsleitung, einzeln einblendbar
 │   ├── kraftwerk.js    # Kohlekraftwerk (einblendbar): außen, Innenleben mit Feuer, Dampf, Turbine, Generator
 │   ├── raum.js         # Wohnzimmer im Dorf: Blick auf die Windräder, Lampe an der Steckdose, Person mit Frage
 │   ├── uebergang.js    # Windrad bzw. Haus antippen, Kamerafahrt, Wechsel ins Wohnzimmer bzw. zu den anderen Simulationen

@@ -464,7 +464,8 @@ function buildPylon(x, z, angle, parent) {
   pylon.updateMatrixWorld();
   return ARMS.map(([ax, ay]) => pylon.localToWorld(new THREE.Vector3(ax, ay - 1.2, 0)));
 }
-// Trasse von start nach end (Vector2: x, z) mit count Masten; auch für das Kohlekraftwerk (kraftwerk.js)
+// Trasse von start nach end (Vector2: x, z) mit count Masten; auch für das Kohlekraftwerk (kraftwerk.js). Gibt je Mast
+// die Aufhängepunkte der Seile zurück (für die Umspannwerke, umspannwerk.js)
 export function stromleitung(start, end, count, parent = parkScene) {
   const angle = Math.atan2(-(end.y - start.y), end.x - start.x) + Math.PI / 2;
   const hangs = [];
@@ -474,19 +475,21 @@ export function stromleitung(start, end, count, parent = parkScene) {
   }
   // Seile zwischen benachbarten Masten mit Durchhang
   for (let i = 1; i < hangs.length; i++) {
-    for (let k = 0; k < ARMS.length; k++) {
-      const a = hangs[i - 1][k], b = hangs[i][k];
-      const points = [];
-      for (let s = 0; s <= 16; s++) {
-        const t = s / 16;
-        points.push(new THREE.Vector3().lerpVectors(a, b, t).add(new THREE.Vector3(0, -6 * 4 * t * (1 - t), 0)));
-      }
-      add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 32, 0.12, 4, false), cableMat, parent, false);
-    }
+    for (let k = 0; k < ARMS.length; k++) seil(hangs[i - 1][k], hangs[i][k], 6, parent);
   }
+  return hangs;
+}
+// Seil mit Durchhang von a nach b (Vector3), z. B. vom Mast zum Portal eines Umspannwerks
+export function seil(a, b, durchhang, parent) {
+  const points = [];
+  for (let s = 0; s <= 16; s++) {
+    const t = s / 16;
+    points.push(new THREE.Vector3().lerpVectors(a, b, t).add(new THREE.Vector3(0, -durchhang * 4 * t * (1 - t), 0)));
+  }
+  add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 32, 0.12, 4, false), cableMat, parent, false);
 }
 // Trasse vom Windpark (bei Windrad 3) zum Dorfrand
-stromleitung(new THREE.Vector2(120, -200), new THREE.Vector2(VILLAGE.x - 30, VILLAGE.y - 75), 4);
+export const LEITUNG = stromleitung(new THREE.Vector2(120, -200), new THREE.Vector2(VILLAGE.x - 30, VILLAGE.y - 75), 4);
 export const DORF = VILLAGE;
 
 // ---------------- Windstreifen: helle, dünne Streifen, die mit dem Wind ziehen (mehr und schneller bei mehr Wind)

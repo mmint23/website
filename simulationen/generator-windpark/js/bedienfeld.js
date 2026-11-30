@@ -4,7 +4,7 @@
 // Kohlekraftwerk: ein- und ausblenden, beim Blick hinein Feuer an/aus und Anzeige von Dampf und Drehzahl.
 // ------------------------------------------------------------------
 import { WIND_MAX, KRAFTWERK } from './config.js';
-import { state, KRAFTWERK_MERKEN } from './state.js';
+import { state, KRAFTWERK_MERKEN, TRAFO_MERKEN } from './state.js';
 import { park, kraftwerk } from './physik.js';
 import { controls, camera, applyViewSettings } from './szene.js';
 import { parkView } from './landschaft.js';
@@ -84,6 +84,11 @@ function updateUi() {
   $('kraftwerkPanel').hidden = state.view !== 'kraftwerk';
   $('kraftwerkBtn').textContent = state.kraftwerk ? 'Kohlekraftwerk ausblenden' : 'Kohlekraftwerk zeigen';
   $('kraftwerkHinweis').hidden = !state.kraftwerk;
+  for (const [id, an, ort] of [['trafoAnfangBtn', state.trafoAnfang, 'davor'], ['trafoEndeBtn', state.trafoEnde, 'danach']]) {
+    $(id).textContent = an ? `Transformator ${ort} ausbauen` : `Transformator ${ort} einbauen`;
+    $(id).setAttribute('aria-pressed', String(an));
+    $(id).classList.toggle('active', an);
+  }
   $('feuerBtn').textContent = kraftwerk.feuer ? 'Feuer ausmachen' : 'Feuer anzünden';
   $('feuerBtn').classList.toggle('on', kraftwerk.feuer);
   $('windOut').textContent = `${formatNumber(state.wind, 1).replace(',0', '')} m/s`;
@@ -139,6 +144,15 @@ export function initUi() {
     try { sessionStorage.setItem(KRAFTWERK_MERKEN, state.kraftwerk ? '1' : '0'); } catch { /* ohne Speicher */ }
     updateUi();
   });
+  // Umspannwerke vor und nach der Hochspannungsleitung einzeln ein-/ausbauen (bleibt in diesem Tab so)
+  for (const [id, name] of [['trafoAnfangBtn', 'trafoAnfang'], ['trafoEndeBtn', 'trafoEnde']]) {
+    $(id).addEventListener('click', () => {
+      state[name] = !state[name];
+      const gemerkt = [state.trafoAnfang && 'anfang', state.trafoEnde && 'ende'].filter(Boolean).join(',');
+      try { sessionStorage.setItem(TRAFO_MERKEN, gemerkt); } catch { /* ohne Speicher */ }
+      updateUi();
+    });
+  }
   onEnterKraftwerk(() => setView('kraftwerk'));
   $('feuerBtn').addEventListener('click', () => { kraftwerk.feuer = !kraftwerk.feuer; updateUi(); });
   $('kraftwerkToParkBtn').addEventListener('click', () => {

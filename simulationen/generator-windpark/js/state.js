@@ -6,6 +6,8 @@ export const state = {
   wind: 8,            // Windgeschwindigkeit im Windpark in m/s
   time: 12,           // Uhrzeit im Windpark in Stunden (Sonnenstand, abends Licht im Dorf; tageszeit.js)
   kraftwerk: false,   // Kohlekraftwerk eingeblendet (Knopf im Bedienfeld)
+  trafoAnfang: false, // Umspannwerk (Transformator) vor der Hochspannungsleitung am Windpark (umspannwerk.js)
+  trafoEnde: false,   // Umspannwerk nach der Hochspannungsleitung am Dorfrand
 };
 
 // Wind und Uhrzeit aus der Adresse übernehmen (?wind=…&zeit=…) – so sieht der Windpark beim Zurückkommen vom
@@ -30,3 +32,11 @@ export const KRAFTWERK_MERKEN = 'generator-windpark.kraftwerk';
       : globalThis.sessionStorage?.getItem(KRAFTWERK_MERKEN) === '1';
   } catch { /* ohne Speicher: ausgeblendet */ }
 }
+
+// Umspannwerke: wie zuletzt in diesem Tab (bleiben beim Zurückkommen von einer anderen Simulation eingebaut)
+export const TRAFO_MERKEN = 'generator-windpark.trafos';
+try {
+  const gemerkt = globalThis.sessionStorage?.getItem(TRAFO_MERKEN) ?? '';
+  state.trafoAnfang = gemerkt.includes('anfang');
+  state.trafoEnde = gemerkt.includes('ende');
+} catch { /* ohne Speicher: ausgebaut */ }
