@@ -134,7 +134,7 @@ html, body {
 
 /* Kleiner Knopf im Bedienfeld (z. B. „Frage“) */
 .panel button.klein { display: inline-block; width: auto; padding: 5px 14px; font-size: 0.9rem; }
-.panel button.klein.active { background: #1d4f91; border-color: #1d4f91; color: #fff; }
+.panel button.klein.active, .panel button.trafo.active { background: #1d4f91; border-color: #1d4f91; color: #fff; }
 
 /* Leitfrage groß über der Landschaft, links vom Bedienfeld */
 .frage {

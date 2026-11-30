@@ -11,6 +11,7 @@ import { initUi, updateParkStatus } from './bedienfeld.js';
 import { updateTransition } from './uebergang.js';
 import { raumScene, syncRaum } from './raum.js';
 import { syncKraftwerk } from './kraftwerk.js';
+import { syncUmspannwerke } from './umspannwerk.js';
 
 initUi();
 
@@ -28,6 +29,7 @@ renderer.setAnimationLoop(() => {
   } else {
     syncPark(dt, camera);
     syncKraftwerk(dt, camera);
+    syncUmspannwerke(camera);
     renderer.render(parkScene, camera);
   }
 });
