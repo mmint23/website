@@ -161,10 +161,11 @@ Gleichspannung macht; dazu steht in der Skizze bewusst kein Erklärtext.
 
 - **Oben:** Pole mit Feldlinien, die Schleife als Strich mit den Längsseiten A (gold) und B (türkis), der Kommutator
   (Halbschalen gold und türkis, gestrichelt mit A bzw. B verbunden) bzw. die Schleifringe (innen A, außen B mit einer
-  Aussparung für die rechte Bürste), die Bürsten und das Messgerät (blaues Kabel links an „−“, rotes rechts an „+“).
-- **„+“ und „−“** stehen an den Enden A und B der Schleife und an den beiden Bürsten, sobald eine merkliche Spannung
-  anliegt: An der Schleife wechseln sie jede halbe Umdrehung, an den Bürsten mit Kommutator nicht. Liegen die Bürsten
-  über den Lücken, sind sie rot umkreist (Kreis offen).
+  Aussparung für die rechte Bürste), die Bürsten und das Messgerät. Liegen die Bürsten über den Lücken, sind sie rot
+  umkreist (Kreis offen).
+- **Bewusst ohne „+“ und „−“** und mit einfarbigem Stromkreis (keine roten/blauen Kabel, keine Polung am Messgerät):
+  Welche Seite Plus- und welche Minuspol ist und dass die Bürsten mit Kommutator ihre Polung behalten, sollen die
+  Schüler selbst herausfinden.
 - **Unten ein kleines Diagramm** über dieselbe Zeit wie das U-t-Diagramm: gestrichelt die Spannung zwischen A und B
   (an der Schleife), rot die Spannung an den Bürsten. Mit Schleifringen liegen beide Kurven aufeinander, mit
   Kommutator ist die rote die „umgeklappte“ gestrichelte.
