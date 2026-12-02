@@ -44,6 +44,13 @@ export function resetView() {
   controls.target.set(4, -5, 0);
 }
 
+// Ansicht von vorne im Modell (Knopf unter „Anzeige“): entlang der Welle von der Seite der Kurbel wie im Erklärmodus,
+// nur knapp von oben (die Kamera bleibt über der Tischebene, POLAR_TISCH)
+export function frontView() {
+  camera.position.set(0, 2.6, 62);
+  controls.target.set(0, -1, 0);
+}
+
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f99, 0.9));
 const sun = new THREE.DirectionalLight(0xffffff, 1.6);
 sun.position.set(30, 60, 50);

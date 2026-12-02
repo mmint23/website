@@ -4,9 +4,9 @@
 // Alles, was sich dreht, hängt in der Gruppe rotorGroup (Drehung um die x-Achse).
 // ------------------------------------------------------------------
 import * as THREE from 'three';
-import { LOOP, MAGNET, SHAFT, RINGS, CRANK, EXPLAIN, RINGS_ANIM, TABLE_TOP, COIL, LIEGEND } from './config.js';
+import { LOOP, MAGNET, SHAFT, RINGS, CRANK, EXPLAIN, RINGS_ANIM, TABLE_TOP, COIL, LIEGEND, KOMMUTATOR } from './config.js';
 import { state } from './state.js';
-import { rotor, spule, umbau } from './physik.js';
+import { rotor, spule, umbau, kommutatorWirksam } from './physik.js';
 import { addMesh, makeLabel, textTexture } from './hilfen.js';
 import { PATH } from './physik.js';
 import { mat } from './materialien.js';
@@ -69,18 +69,23 @@ export function applyMagnetPoles() {
 
 cylinderX(SHAFT.R, SHAFT.X_MAX - SHAFT.X_MIN, mat.steel, aufbau).position.x = (SHAFT.X_MIN + SHAFT.X_MAX) / 2;
 
-// Lagerböcke: Fußplatte auf dem Tisch, Pfosten bis zur Welle, Lagerauge um die Welle (im Erklärmodus ausgeblendet)
+// Lagerböcke: Fußplatte auf dem Tisch, Pfosten bis zur Welle, Lagerauge um die Welle (im Erklärmodus ausgeblendet).
+// Jeder in einer eigenen Gruppe: Den hinteren schiebt kommutator.js zur Seite, damit Schleifringe und Kommutator
+// über das Wellenende passen.
 export const standGroup = new THREE.Group();
 aufbau.add(standGroup);
-for (const x of SHAFT.BEARINGS) {
-  const foot = addMesh(new THREE.BoxGeometry(3.2, 0.6, 5), mat.stand, standGroup);
-  foot.position.set(x, TABLE_TOP + 0.3, 0);
+export const lagerboecke = SHAFT.BEARINGS.map(x => {
+  const bock = new THREE.Group();
+  bock.position.x = x;
+  standGroup.add(bock);
+  const foot = addMesh(new THREE.BoxGeometry(3.2, 0.6, 5), mat.stand, bock);
+  foot.position.y = TABLE_TOP + 0.3;
   const postH = -TABLE_TOP - 1.2;   // von der Fußplatte bis knapp unter die Welle (das Lagerauge deckt den Rest)
-  const post = addMesh(new THREE.BoxGeometry(0.9, postH, 1.6), mat.stand, standGroup);
-  post.position.set(x, TABLE_TOP + 0.6 + postH / 2, 0);
-  const eye = cylinderX(1.1, 1.0, mat.stand, standGroup);
-  eye.position.x = x;
-}
+  const post = addMesh(new THREE.BoxGeometry(0.9, postH, 1.6), mat.stand, bock);
+  post.position.y = TABLE_TOP + 0.6 + postH / 2;
+  cylinderX(1.1, 1.0, mat.stand, bock);
+  return bock;
+});
 
 export const rotorGroup = new THREE.Group();
 aufbau.add(rotorGroup);
@@ -187,13 +192,16 @@ const hub = cylinderX(SHAFT.R + 0.5, 1.4, mat.insulator, rotorGroup);
 hub.position.x = -L2;
 // Schleifringe auf einer Isolierhülse, dazu das Isolierstück, an dem die Zuleitungen an der Welle anliegen
 // (im Erklärmodus erst mit dem Knopf „Schleifringe“ sichtbar)
-const ringsGroup = new THREE.Group();
+// Die beiden Ringe bilden eine eigene Gruppe: Mit dem Kommutator (kommutator.js) kommen sie in die Ablage.
+export const ringsGroup = new THREE.Group();
 rotorGroup.add(ringsGroup);
 const leadHub = cylinderX(SHAFT.R + 0.5, 1.4, mat.insulator, ringsGroup);
 leadHub.position.x = L2;
 const sleeveStart = RINGS.X[0] - 1.4, sleeveEnd = RINGS.X[1] + 1.2;
 cylinderX(RINGS.SLEEVE_R, sleeveEnd - sleeveStart, mat.insulator, ringsGroup).position.x = (sleeveStart + sleeveEnd) / 2;
-for (const x of RINGS.X) cylinderX(RINGS.R, RINGS.WIDTH, mat.brass, ringsGroup).position.x = x;
+export const schleifringe = new THREE.Group();
+ringsGroup.add(schleifringe);
+for (const x of RINGS.X) cylinderX(RINGS.R, RINGS.WIDTH, mat.brass, schleifringe).position.x = x;
 
 // Kurbel am linken Wellenende: Arm nach vorne (bei φ = 0), Griff parallel zur Welle
 const crank = new THREE.Group();
@@ -244,21 +252,35 @@ export const crankTargets = [];
   crankTargets.push(target);
 }
 
-// ---------------- Bürsten (fest): Kohleblöcke drücken von unten auf die Schleifringe
+// ---------------- Bürsten (fest): Kohleblöcke drücken von unten auf die Schleifringe. Mit Kommutator stattdessen zwei
+// Bürsten, die waagrecht von links (rot) und rechts (blau) an den geteilten Ring drücken; ihre Halter führen zu
+// denselben Anschlüssen (die Kabel bleiben, wie sie sind).
 
 const BRUSH_H = 1.2;
 export const brushTerminals = [];   // Anschlüsse der Bürsten in Weltkoordinaten (Kabel, messgeraet.js)
 const brushGroup = new THREE.Group();
 aufbau.add(brushGroup);
+const ringBuersten = new THREE.Group(), kommBuersten = new THREE.Group();
+brushGroup.add(ringBuersten, kommBuersten);
+const ANSCHLUSS_Y = -RINGS.R - BRUSH_H - 2.6;
 for (const x of RINGS.X) {
-  const brush = addMesh(new THREE.BoxGeometry(0.8, BRUSH_H, 0.9), mat.carbon, brushGroup);
+  const brush = addMesh(new THREE.BoxGeometry(0.8, BRUSH_H, 0.9), mat.carbon, ringBuersten);
   brush.position.set(x, -RINGS.R - BRUSH_H / 2, 0);
-  const holder = addMesh(new THREE.BoxGeometry(0.5, 2.4, 0.5), mat.brass, brushGroup);
+  const holder = addMesh(new THREE.BoxGeometry(0.5, 2.4, 0.5), mat.brass, ringBuersten);
   holder.position.set(x, -RINGS.R - BRUSH_H - 1.2, 0);
   const terminal = addMesh(new THREE.SphereGeometry(0.45, 16, 12), mat.brass, brushGroup);
-  terminal.position.set(x, -RINGS.R - BRUSH_H - 2.6, 0);
+  terminal.position.set(x, ANSCHLUSS_Y, 0);
   brushTerminals.push(aufbau.localToWorld(terminal.position.clone()));   // für die Kabel: in Weltkoordinaten
 }
+// Kommutator-Bürsten: links (−z, zum Anschluss von Ring 1, rotes Kabel) und rechts (+z, Ring 2, blaues Kabel);
+// Halter waagrecht nach außen, dann hinunter und schräg zum Anschluss
+RINGS.X.forEach((x, i) => {
+  const seite = i === 0 ? -1 : 1, aussen = KOMMUTATOR.R + BRUSH_H;
+  const brush = addMesh(new THREE.BoxGeometry(0.8, 2 * KOMMUTATOR.R * Math.tan(KOMMUTATOR.BUERSTE) + 0.15, BRUSH_H), mat.carbon, kommBuersten);
+  brush.position.set(KOMMUTATOR.X, 0, seite * (KOMMUTATOR.R + BRUSH_H / 2));
+  wire([[KOMMUTATOR.X, 0, seite * aussen], [KOMMUTATOR.X, 0, seite * (aussen + 1)], [KOMMUTATOR.X, ANSCHLUSS_Y + 1, seite * (aussen + 1)],
+    [x, ANSCHLUSS_Y, 0]], 0.22, mat.brass, kommBuersten);
+});
 
 // ---------------- Feldlinien zwischen den Polen (Erklärmodus, Knopf „B“): Pfeile vom Nord- zum Südpol, gebaut wie der
 // Magnet stehend (vom oberen zum unteren Pol) und um LIEGEND gedreht – von hinten nach vorne; bei Südpol hinten wird die
@@ -292,6 +314,17 @@ let ringsProgress = 1;
 export const buersten = { unten: 0 };
 const BUERSTEN_TAUSCH = 2.5;
 export const ringsAttached = () => ringsProgress >= 1;
+// Erklärmodus: Schleifringe ↔ Kommutator wechseln. Sind sie angebaut, wird erst abgebaut, dann gewechselt und wieder
+// angebaut (wie beim Knopf „Schleifringe“); sonst (oder in der Pause) sofort. nachher: z. B. Bedienfeld nachziehen
+let wechsel = null;
+export const kommutatorWechselLaeuft = () => wechsel !== null;
+export function kommutatorWechseln(nachher = () => {}) {
+  if (wechsel) return;
+  if (!state.showRings || ringsProgress <= 0 || state.paused) {
+    state.kommutator = !state.kommutator;
+    nachher();
+  } else wechsel = nachher;
+}
 const RING_SLIDE = 14, BRUSH_DROP = 7;
 const smooth = t => t * t * (3 - 2 * t);
 const part = (p, a, b) => smooth(Math.min(1, Math.max(0, (p - a) / (b - a))));
@@ -320,10 +353,12 @@ export function syncModel(dt = 0) {
   rotorGroup.rotation.x = rotor.phi + LIEGEND;
   standGroup.visible = !state.explain;
   syncMagnetGlass();
-  // In der Ansicht von vorne (entlang der Welle) läge die Kurbel bzw. der Windrotor genau vor der Schleife: ausblenden
-  const vonVorne = state.explain && state.sideView;
+  // In der Ansicht von vorne (entlang der Welle) lägen Kurbel bzw. Windrotor und vorderer Lagerbock genau vor der
+  // Schleife: ausblenden
+  const vonVorne = state.sideView;   // im Modell wie im Erklärmodus
   crank.visible = state.drive !== 'wind' && !vonVorne;
   windRotor.visible = state.drive === 'wind' && !vonVorne;
+  lagerboecke[0].visible = !vonVorne;   // der vordere Lagerbock verdeckte dann die untere Hälfte der Schleife
   // Leiterschleife nur, solange sie eingebaut ist und nicht gerade getauscht wird (sonst: bauteile.js)
   const schleife = state.bauteil === 'schleife' && umbau.unterwegs !== 'schleife';
   loopNormal.visible = !state.explain && schleife;
@@ -342,9 +377,15 @@ export function syncModel(dt = 0) {
   zeichneBis(coilLeadB.mesh, an);
   coilLeadB.solder.visible = an >= 1;
   // Schleifringe und Bürsten: im Modell immer, im Erklärmodus erst mit dem Knopf „Schleifringe“ (animiert)
-  const target = !state.explain || state.showRings ? 1 : 0;
+  const target = !state.explain || (state.showRings && !wechsel) ? 1 : 0;
   if (!state.explain) ringsProgress = 1;
   else ringsProgress += Math.sign(target - ringsProgress) * Math.min(Math.abs(target - ringsProgress), dt / RINGS_ANIM);
+  if (wechsel && (ringsProgress <= 0 || !state.explain)) {   // abgebaut: jetzt wechseln, danach wieder anbauen
+    state.kommutator = !state.kommutator;
+    const nachher = wechsel;
+    wechsel = null;
+    nachher();
+  }
   const p = ringsProgress;
   const slide = part(p, 0, 0.45), grow = part(p, 0.45, 0.75), brushes = part(p, 0.75, 1);
   ringsGroup.visible = p > 0;
@@ -358,6 +399,8 @@ export function syncModel(dt = 0) {
     solder.visible = anteil >= 1;
   }
   brushGroup.visible = brushes > 0;
+  ringBuersten.visible = !kommutatorWirksam();
+  kommBuersten.visible = kommutatorWirksam();
   brushGroup.position.y = -(1 - brushes) * BRUSH_DROP - buersten.unten * BUERSTEN_TAUSCH;
   fieldLines.visible = state.explain && state.showB;
   fieldLines.scale.y = state.northLeft ? 1 : -1;

@@ -109,7 +109,7 @@ for (const art of BAUTEILE) {
 }
 
 // Ablage: zwei Böcke je Platz und ein Schild flach auf dem Tisch
-function schild(text) {
+export function schild(text) {
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   const font = 'bold 44px system-ui, sans-serif';
@@ -165,9 +165,9 @@ function abgelegt(art) {
 
 const schritte = [];
 let laufend = null, vergangen = 0;
-const sanft = t => t * t * (3 - 2 * t);
+export const sanft = t => t * t * (3 - 2 * t);
 // Schritt anhängen: anfang() einmal zu Beginn, verlauf(t) mit t = 0 … 1, ende() zum Schluss
-const schritt = (dauer, { anfang, verlauf, ende } = {}) => schritte.push({ dauer, anfang, verlauf, ende });
+export const schritt = (dauer, { anfang, verlauf, ende } = {}) => schritte.push({ dauer, anfang, verlauf, ende });
 export const tauschLaeuft = () => laufend !== null || schritte.length > 0;
 // umbau.unterwegs: Bauteil, das gerade bewegt wird (seine Lage bestimmt die Animation, nicht der Zustand)
 
@@ -191,12 +191,14 @@ function bewegen(art, ziel, dauer, bogen = 0) {
   });
 }
 
-function buerstenBewegen(runter) {
+export function buerstenBewegen(runter) {
   schritt(0.45, { verlauf: t => { buersten.unten = runter ? sanft(t) : 1 - sanft(t); } });
 }
 
-let nachTausch = () => {};
+export let nachTausch = () => {};
 export const aufTausch = rueckruf => { nachTausch = rueckruf; };
+
+// Auch der Kommutator (kommutator.js) wird über diese Ablaufsteuerung auf- und abgesetzt: tauschLaeuft() gilt für beides.
 
 // Bauteil einbauen (das bisherige kommt in die Ablage). Die Welle steht während des Tauschs (umbau.aktiv), das neue
 // Bauteil kommt in ihrer Stellung an.

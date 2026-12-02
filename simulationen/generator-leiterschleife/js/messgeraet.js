@@ -4,6 +4,8 @@
 // led.js, gluehlampe.js): Sie stehen an derselben Stelle, die Kabel führen dann in ihre Buchsen. Zur Glühlampe lässt
 // sich das Messgerät parallel anschließen (state.meterToo): Die Bürstenkabel gehen dann ins Messgerät, die Lampe steht
 // direkt davor und hängt mit zwei kurzen Kabeln an dessen Buchsen.
+// Das Messgerät lässt sich am Gehäuse greifen und um die Senkrechte drehen (state.meterDrehung, ziehen.js); seine Kabel
+// werden dann neu gelegt, eine Glühlampe davor dreht mit.
 // ------------------------------------------------------------------
 import * as THREE from 'three';
 import { METER, TABLE_TOP, inVolt } from './config.js';
@@ -16,16 +18,19 @@ import { brushTerminals } from './modell.js';
 import { ledSocket, setLedVisible } from './led.js';
 import { lampSocket, setLampVisible, setLampPlacement } from './gluehlampe.js';
 
-// Das Messgerät schwebt rechts neben dem Modell (verkleinert), leicht zum Betrachter gedreht
+// Das Messgerät steht rechts neben dem Modell (verkleinert), leicht zum Betrachter gedreht
 const meter = new THREE.Group();
-meter.position.set(27, TABLE_TOP - 0.8 * 0.55, 3);   // steht auf dem Tisch (Gehäuse beginnt 0,8 über dem Ursprung)
-meter.rotation.y = -0.3;
+meter.position.set(METER.POS[0], TABLE_TOP - 0.8 * 0.55, METER.POS[1]);   // steht auf dem Tisch (Gehäuse beginnt 0,8 über dem Ursprung)
+meter.rotation.y = METER.ROT;
 meter.scale.setScalar(0.55);
 scene.add(meter);
 
 const W = 30, H = 27, D = 12, FRONT = D / 2;
 const housing = addMesh(new THREE.BoxGeometry(W, H, D), mat.housing, meter);
 housing.position.y = H / 2 + 0.8;
+// Grifffläche zum Drehen (ziehen.js): das Gehäuse, solange das Messgerät zu sehen ist
+export const meterTargets = [housing];
+export const meterGreifbar = () => meter.visible;
 
 // ---------------- Skala (Canvas), Drehpunkt des Zeigers 1 cm über der Unterkante der Skala
 
@@ -164,13 +169,22 @@ export function updateMeterFace() {
 
 export function syncMeter() {
   needleGroup.rotation.z = -needle.pos * THREE.MathUtils.degToRad(METER.FULL_ANGLE);
+  if (state.meterDrehung !== gedreht) drehungAnwenden();
 }
 
 // ---------------- Kabel von den Bürsten zum Messgerät (Ring 1 → Plus-Buchse, Ring 2 → Minus-Buchse)
 
-function makeCable(points, material) {
-  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)), false, 'centripetal');
-  return addMesh(new THREE.TubeGeometry(curve, 200, 0.3, 12, false), material, scene);
+const kabelForm = points => new THREE.TubeGeometry(
+  new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(...p)), false, 'centripetal'), 200, 0.3, 12, false);
+// punkte: Funktion, die den Verlauf liefert – beim Drehen des Messgeräts wird das Kabel damit neu gelegt
+function makeCable(punkte, material) {
+  const mesh = addMesh(kabelForm(punkte()), material, scene);
+  mesh.userData.punkte = punkte;
+  return mesh;
+}
+function neuLegen(mesh) {
+  mesh.geometry.dispose();
+  mesh.geometry = kabelForm(mesh.userData.punkte());
 }
 
 // Die Bürsten sitzen hinter dem Magneten (der Aufbau ist gedreht, config.js DREHUNG): Die Kabel laufen vom
@@ -179,13 +193,24 @@ function makeCable(points, material) {
 const GANG_X = 16.5, AUF_DEM_TISCH = TABLE_TOP + 0.8;
 const hintenHerum = t => [t.toArray(), [t.x, t.y - 3, t.z - 0.5], [t.x + 3, AUF_DEM_TISCH, t.z - 2.5], [GANG_X, AUF_DEM_TISCH, t.z - 2]];
 
+// Punkt im Gang, ab dem das Kabel zur Front des Messgeräts läuft. Ist das Messgerät nach rechts gedreht (Front vom Modell
+// weg), rückt er stufenlos vor die linke vordere Ecke des Gehäuses – so läuft das Kabel außen herum statt hindurch.
+function gangPunkt(z) {
+  const t = Math.min(1, Math.max(0, state.meterDrehung / 0.8));
+  const gang = new THREE.Vector3(GANG_X, AUF_DEM_TISCH, z);
+  if (t === 0) return gang.toArray();
+  const ecke = meter.localToWorld(new THREE.Vector3(-W / 2 - 5, 0, FRONT + 7));
+  ecke.y = AUF_DEM_TISCH;
+  return gang.lerp(ecke, t * t * (3 - 2 * t)).toArray();
+}
+
 // Zum Messgerät: hinten herum und von vorne in die Buchse
 function cablePoints(terminal, socketLocal) {
   meter.updateMatrixWorld();
   const front = new THREE.Vector3(0, 0, 1).applyQuaternion(meter.quaternion);
   const socket = meter.localToWorld(socketLocal.clone()).addScaledVector(front, 1.2);
   const at = d => socket.clone().addScaledVector(front, d).toArray();
-  return [...hintenHerum(terminal), [GANG_X, AUF_DEM_TISCH, 6], at(5).map((v, i) => (i === 1 ? v - 1.5 : v)), at(2), socket.toArray()];
+  return [...hintenHerum(terminal), gangPunkt(6), at(5).map((v, i) => (i === 1 ? v - 1.5 : v)), at(2), socket.toArray()];
 }
 
 // Zu LED bzw. Glühlampe: hinten herum und von oben in die Buchse der Steckplatte
@@ -201,7 +226,7 @@ function nahCablePoints(terminal, socketLocal) {
   const front = new THREE.Vector3(0, 0, 1).applyQuaternion(meter.quaternion);
   const socket = meter.localToWorld(socketLocal.clone()).addScaledVector(front, 1.2);
   const unten = socket.clone().addScaledVector(front, 0.6).add(new THREE.Vector3(0, -2.6, 0));
-  return [...hintenHerum(terminal), [GANG_X, AUF_DEM_TISCH, 4], [unten.x, AUF_DEM_TISCH, unten.z], unten.toArray(),
+  return [...hintenHerum(terminal), gangPunkt(4), [unten.x, AUF_DEM_TISCH, unten.z], unten.toArray(),
     socket.clone().add(new THREE.Vector3(0, -0.9, 0)).addScaledVector(front, 0.3).toArray(), socket.toArray()];
 }
 
@@ -221,10 +246,10 @@ function parallelCablePoints(socketLocal, ziel) {
 // Kabel für Glühlampe und Messgerät zusammen: Lampe dafür kurz an ihren Platz vor dem Messgerät stellen
 setLampPlacement(true);
 const lampMeterCables = [
-  makeCable(nahCablePoints(brushTerminals[0], SOCKET_PLUS), mat.cableRed),
-  makeCable(nahCablePoints(brushTerminals[1], SOCKET_COM), mat.cableBlue),
-  makeCable(parallelCablePoints(SOCKET_PLUS, lampSocket(1)), mat.cableRed),
-  makeCable(parallelCablePoints(SOCKET_COM, lampSocket(-1)), mat.cableBlue),
+  makeCable(() => nahCablePoints(brushTerminals[0], SOCKET_PLUS), mat.cableRed),
+  makeCable(() => nahCablePoints(brushTerminals[1], SOCKET_COM), mat.cableBlue),
+  makeCable(() => parallelCablePoints(SOCKET_PLUS, lampSocket(1)), mat.cableRed),
+  makeCable(() => parallelCablePoints(SOCKET_COM, lampSocket(-1)), mat.cableBlue),
 ];
 setLampPlacement(false);
 
@@ -232,18 +257,29 @@ setLampPlacement(false);
 const cables = {
   lampMeter: lampMeterCables,
   meter: [
-    makeCable(cablePoints(brushTerminals[0], SOCKET_PLUS), mat.cableRed),
-    makeCable(cablePoints(brushTerminals[1], SOCKET_COM), mat.cableBlue),
+    makeCable(() => cablePoints(brushTerminals[0], SOCKET_PLUS), mat.cableRed),
+    makeCable(() => cablePoints(brushTerminals[1], SOCKET_COM), mat.cableBlue),
   ],
   led: [
-    makeCable(boardCablePoints(brushTerminals[0], ledSocket(1)), mat.cableRed),
-    makeCable(boardCablePoints(brushTerminals[1], ledSocket(-1)), mat.cableBlue),
+    makeCable(() => boardCablePoints(brushTerminals[0], ledSocket(1)), mat.cableRed),
+    makeCable(() => boardCablePoints(brushTerminals[1], ledSocket(-1)), mat.cableBlue),
   ],
   lamp: [
-    makeCable(boardCablePoints(brushTerminals[0], lampSocket(1)), mat.cableRed),
-    makeCable(boardCablePoints(brushTerminals[1], lampSocket(-1)), mat.cableBlue),
+    makeCable(() => boardCablePoints(brushTerminals[0], lampSocket(1)), mat.cableRed),
+    makeCable(() => boardCablePoints(brushTerminals[1], lampSocket(-1)), mat.cableBlue),
   ],
 };
+
+// Drehung des Messgeräts übernehmen (jedes Bild geprüft, also auch bei der Live-Steuerung): Gehäuse drehen, die Kabel
+// zum Messgerät neu legen – bei Glühlampe mit Messgerät die Lampe davor mitdrehen
+let gedreht = 0;
+function drehungAnwenden() {
+  gedreht = state.meterDrehung;
+  meter.rotation.y = METER.ROT + gedreht;
+  setLampPlacement(true);
+  for (const cable of [...cables.meter, ...cables.lampMeter]) neuLegen(cable);
+  setLampPlacement(anschluss() === 'lampMeter');
+}
 
 // Was angeschlossen ist: 'meter', 'led', 'lamp' oder 'lampMeter' (Glühlampe mit Messgerät parallel)
 export const anschluss = () => (state.display === 'lamp' && state.meterToo ? 'lampMeter' : state.display);

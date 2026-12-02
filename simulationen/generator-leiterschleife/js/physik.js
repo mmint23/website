@@ -10,7 +10,7 @@
 // ------------------------------------------------------------------
 import {
   LIEGEND, TURBINE, LOOP, B_FIELD, SIDE_LENGTH, SPEED_TIME, CRANK_TIME, CRANK_MAX_OMEGA, FRICTION, FRICTION_STOP, METER,
-  EXPLAIN, COIL, LED, LAMP, ANKER,
+  EXPLAIN, COIL, LED, LAMP, ANKER, KOMMUTATOR,
 } from './config.js';
 import { state } from './state.js';
 
@@ -90,8 +90,24 @@ export const emf = () => windungen() * (sideEmf(0) + sideEmf(1));
 // schiebt positive Ladungen zu Ende B (Ring 2), also U = −emf. Positiv: Ring 1 (rotes Kabel) ist Pluspol.
 export const ringVoltage = () => -emf();
 
-// Anzeige des Messgeräts in mV (rotes Kabel an Ring 1, schwarzes an Ring 2)
-export const meterReading = () => 1000 * ringVoltage();
+// Kommutator (state.kommutator, auch im Erklärmodus): Die Bürste am roten Kabel liegt von vorne gesehen links, die am
+// blauen rechts. Längsseite A zeigt in Richtung (cos φ, sin φ) (oben, rechts): Für sin φ > 0 berührt die rechte Bürste
+// die Halbschale von A, die linke die von B – nach einer halben Umdrehung umgekehrt. Die Bürsten wechseln die
+// Halbschale bei φ = 0, 180° (Schleife quer zum Feld, U = 0); liegt eine Bürste ganz über einer Lücke, ist der Kreis
+// offen. Polung zwischen den Klemmen: +1 (rot an Ring 1 bzw. A), −1 (rot an B) oder 0 (offen).
+export const kommutatorWirksam = () => state.kommutator;
+export function kommutatorPolung(phi = rotor.phi) {
+  const s = Math.sin(phi);
+  if (Math.asin(Math.min(1, Math.abs(s))) < KOMMUTATOR.LUECKE - KOMMUTATOR.BUERSTE) return 0;
+  return s > 0 ? -1 : 1;
+}
+
+// Spannung an den Klemmen (rotes Kabel minus blaues) in V: mit Schleifringen die zwischen den Ringen, mit Kommutator
+// je nach Stellung umgepolt – beim Vorwärtsdrehen (Nordpol links) dann stets positiv: eine pulsierende Gleichspannung
+export const klemmenSpannung = () => (kommutatorWirksam() ? kommutatorPolung() : 1) * ringVoltage();
+
+// Anzeige des Messgeräts in mV (rotes Kabel an Plus, schwarzes an Minus)
+export const meterReading = () => 1000 * klemmenSpannung();
 
 // Lorentzkraft pro Ladung auf ein Elektron in einer Längsseite in V/m (Vektor): F/e = −(v × B)
 export function electronForce(side) {
@@ -223,7 +239,7 @@ function stepElectrons(dt) {
 // ---------------- LED (Gedankenexperiment) und Glühlampe (realistisch), Schwellen in config.js
 
 // Helligkeit der LED (0 … 1): erst oberhalb der Schwellspannung, nur in Durchlassrichtung (Ring 1 = Anode positiv)
-export const ledBrightness = () => clamp((ringVoltage() - LED.THRESHOLD) / LED.FULL, 0, 1);
+export const ledBrightness = () => clamp((klemmenSpannung() - LED.THRESHOLD) / LED.FULL, 0, 1);
 
 // Helligkeit der Glühlampe (0 … 1): sichtbares Glühen ab der Schwelle, unabhängig von der Stromrichtung
 export function lampGlow() {
@@ -233,7 +249,7 @@ export function lampGlow() {
 
 // Glühdraht folgt der Leistung ∝ U² mit kurzer Verzögerung (Aufheizen und Nachglühen)
 function stepLamp(dt) {
-  const power = Math.min((emf() / LAMP.FULL) ** 2, 1.5);
+  const power = Math.min((klemmenSpannung() / LAMP.FULL) ** 2, 1.5);
   lamp.heat += (power - lamp.heat) * Math.min(1, dt / LAMP.HEAT_TIME);
 }
 

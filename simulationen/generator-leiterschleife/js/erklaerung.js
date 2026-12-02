@@ -5,11 +5,11 @@
 // Schleifringen) zeigen „−“ und „+“ Elektronenüberschuss und -mangel. Alles einzeln schaltbar, zu Beginn aus.
 // ------------------------------------------------------------------
 import * as THREE from 'three';
-import { EXPLAIN, RINGS, LOOP } from './config.js';
+import { EXPLAIN, RINGS, LOOP, KOMMUTATOR } from './config.js';
 import { state } from './state.js';
 import {
   electrons, sidePosition, sideVelocity, electronForce, pathPoint, SINGLE_REST, SECOND_REST, manyRestPositions, manyPositions,
-  manyShiftLimit,
+  manyShiftLimit, kommutatorPolung,
 } from './physik.js';
 import { rotorGroup, ringsAttached } from './modell.js';
 import { aufbau, camera } from './szene.js';
@@ -112,6 +112,12 @@ const ringPoles = RINGS.X.map(x => {
   pole.position.set(x, RINGS.R + 1.6, 0);
   return pole;
 });
+// mit Kommutator: neben den Bürsten (fest, rote Bürste links, blaue rechts) – je nachdem, welche Halbschale sie berühren
+const kommPoles = [-1, 1].map(seite => {
+  const pole = sprite(plusMaterial, POLE_R, 11, aufbau);
+  pole.position.set(KOMMUTATOR.X, KOMMUTATOR.R + 1.6, seite * (KOMMUTATOR.R + 1.4));
+  return pole;
+});
 const POLE_SHIFT = 1;          // ab dieser Verschiebung der Elektronen (cm) erscheinen die Pole
 
 // ---------------- Pfeile (Koordinaten des Aufbaus, wie die Physik), je Längsseite einer für v und einer für F_L
@@ -182,11 +188,16 @@ export function syncExplain() {
   const shown = many && Math.abs(electrons.shift) > POLE_SHIFT;
   const bMinus = electrons.shift > 0;
   const size = 2 * POLE_R * (0.75 + 0.25 * Math.min(1, Math.abs(electrons.shift) / manyShiftLimit()));
-  const poles = state.showRings && ringsAttached() ? ringPoles : endPoles;
-  for (const pole of [...endPoles, ...ringPoles]) pole.visible = false;
+  const angebaut = state.showRings && ringsAttached();
+  // Ende, an dem der jeweilige Pol liegt (0 = A, 1 = B): offene Enden und Ringe fest, Bürsten am Kommutator je nach
+  // Stellung (rote Bürste an A bei Polung +1, an B bei −1; über einer Lücke kein Pol)
+  const polung = kommutatorPolung();
+  const [poles, ende] = !angebaut ? [endPoles, [0, 1]] : !state.kommutator ? [ringPoles, [0, 1]]
+    : [kommPoles, polung > 0 ? [0, 1] : [1, 0]];
+  for (const pole of [...endPoles, ...ringPoles, ...kommPoles]) pole.visible = false;
   poles.forEach((pole, i) => {
-    pole.visible = shown;
-    pole.material = (i === 1) === bMinus ? minusMaterial : plusMaterial;
+    pole.visible = shown && !(poles === kommPoles && polung === 0);
+    pole.material = (ende[i] === 1) === bMinus ? minusMaterial : plusMaterial;
     pole.scale.setScalar(size);
   });
   for (const side of [0, 1]) {
