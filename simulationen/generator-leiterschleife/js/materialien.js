@@ -21,4 +21,7 @@ export const mat = {
   cableRed: new THREE.MeshStandardMaterial({ color: 0xc62828, roughness: 0.5 }),
   cableBlack: new THREE.MeshStandardMaterial({ color: 0x26292d, roughness: 0.5 }),   // Minus-Buchsen
   cableBlue: new THREE.MeshStandardMaterial({ color: 0x1565c0, roughness: 0.5 }),    // Kabel von Ring 2 (Minus)
+  // Halbschalen des Kommutators (kommutator.js): A gold, B türkis – dieselben Farben wie in leiterschleife_magnetfeld
+  halfA: new THREE.MeshStandardMaterial({ color: 0xe0a526, metalness: 0.7, roughness: 0.35 }),
+  halfB: new THREE.MeshStandardMaterial({ color: 0x26a69a, metalness: 0.5, roughness: 0.35 }),
 };

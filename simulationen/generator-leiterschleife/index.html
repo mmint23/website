@@ -15,6 +15,15 @@
     <h1 id="title">Generator: Leiterschleife im Magnetfeld</h1>
   </div>
 
+  <!-- 2D-Skizze, Blick von hinten entlang der Welle (per Knopf; skizze.js) -->
+  <section class="sketch" id="sketch" aria-label="Skizze: Blick von hinten" hidden>
+    <div class="sketch-head">
+      <h2>Skizze <span>(Blick von hinten)</span></h2>
+      <button id="sketchSizeBtn" type="button" aria-pressed="false">Größer</button>
+    </div>
+    <canvas id="sketchCanvas"></canvas>
+  </section>
+
   <!-- U-t-Diagramm (per Knopf): überall anfassen und verschieben, unten rechts vergrößern -->
   <div class="plot-box" id="plotBox" title="Ziehen: verschieben" hidden>
     <div class="plot-title" id="plotHandle">
@@ -29,7 +38,7 @@
   </div>
 
   <div class="hint">
-    <span id="hintText">Kurbel ziehen: drehen · daneben ziehen: Ansicht drehen · Mausrad/zwei Finger: zoomen</span>
+    <span id="hintText">Kurbel oder Messgerät ziehen: drehen · daneben ziehen: Ansicht drehen · Mausrad/zwei Finger: zoomen</span>
     <button id="resetView" type="button">Ansicht zurücksetzen</button>
   </div>
 
@@ -65,12 +74,14 @@
       <button id="sideViewBtn" class="state" type="button">Ansicht von vorne</button>
       <button id="magnetGlassBtn" class="state" type="button">Magnet durchsichtig</button>
       <button id="explainPlotBtn" class="state" type="button">U-t-Diagramm</button>
+      <button id="explainSketchBtn" class="state" type="button">2D-Skizze (Blick von hinten)</button>
     </section>
     <section id="popupAufbau">
       <h2>Aufbau</h2>
       <div id="magnetPlatz"></div>
       <div class="nur-erklaerung">
         <button id="showRingsBtn" class="state" type="button">Schleifringe</button>
+        <button id="explainKommutatorBtn" class="state" type="button" aria-pressed="false">Kommutator statt Schleifringe</button>
         <button id="explainCoilBtn" class="state" type="button">Spule mit 5 Windungen</button>
       </div>
     </section>
@@ -136,6 +147,8 @@
       </div>
       <div class="segmented" role="group" aria-label="Messbereich" id="rangeButtons"></div>
       <button id="plotBtn" class="state" type="button">U-t-Diagramm</button>
+      <button id="modelSideViewBtn" class="state" type="button" aria-pressed="false">Ansicht von vorne</button>
+      <button id="sketchBtn" class="state" type="button" aria-pressed="false">2D-Skizze (Blick von hinten)</button>
     </section>
     <section>
       <h2>Aufbau</h2>
@@ -143,6 +156,7 @@
       <p class="status" id="magnetStatus"></p>
       <button id="coilBtn" class="state" type="button">Spule mit 5 Windungen</button>
       <p class="status" id="coilStatus"></p>
+      <button id="kommutatorBtn" class="state" type="button" aria-pressed="false">Kommutator aufsetzen</button>
       <button id="bauteileBtn" class="state" type="button" aria-pressed="false">Spulen auf dem Tisch zeigen</button>
       <div id="bauteilAuswahl" hidden>
         <p class="status">Auf der Welle (Bauteil tauschen):</p>

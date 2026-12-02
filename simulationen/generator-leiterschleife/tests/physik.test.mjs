@@ -307,3 +307,42 @@ test('Tausch des Bauteils: Welle steht, Stromkreis offen', async () => {
   umbau.aktiv = false;
   state.bauteil = 'schleife';
 });
+
+test('Kommutator: pulsierende Gleichspannung, in den Lücken offen, auch im Erklärmodus', async () => {
+  const { meterReading, ringVoltage, kommutatorPolung } = await import('../js/physik.js');
+  const { KOMMUTATOR } = await import('../js/config.js');
+  Object.assign(state, { drive: 'speed', speed: 1, northLeft: true, coil: false, bauteil: 'schleife', kommutator: true, explain: false });
+  resetPhysics();
+  let min = Infinity, max = -Infinity, offen = 0;
+  for (let i = 0; i < 2400; i++) {
+    stepPhysics(1 / 600);
+    if (i < 600) continue;   // nach dem Anlaufen
+    const u = meterReading();
+    min = Math.min(min, u);
+    max = Math.max(max, u);
+    if (kommutatorPolung() === 0) { offen++; assert.equal(Math.abs(u), 0); }
+    else assert.ok(Math.abs(Math.abs(u) - Math.abs(1000 * ringVoltage())) < 1e-9, 'Betrag wie an den Ringen');
+  }
+  assert.ok(min >= 0, `vorwärts nie negativ (min ${min})`);
+  assert.ok(max > 4.5, 'Scheitelwert wie an den Ringen (etwa 5 mV)');
+  assert.ok(offen > 0, 'in den Lücken offen');
+  // Umschalten genau dort, wo die Spannung null ist (Schleife quer zum Feld)
+  for (const phi of [0, Math.PI, 2 * Math.PI]) assert.equal(kommutatorPolung(phi), 0);
+  assert.notEqual(kommutatorPolung(KOMMUTATOR.LUECKE), 0);
+  // rückwärts bzw. Magnet umgedreht: negativ
+  Object.assign(state, { speed: -1 });
+  resetPhysics();
+  for (let i = 0; i < 2400; i++) stepPhysics(1 / 600);
+  assert.ok(meterReading() <= 0);
+  // Erklärmodus: Kommutator wirkt auch dort; ohne ihn wieder Wechselspannung
+  Object.assign(state, { speed: 1, explain: true });
+  resetPhysics();
+  let negativ = false;
+  for (let i = 0; i < 1200; i++) { stepPhysics(1 / 600); if (meterReading() < -1e-9) negativ = true; }
+  assert.ok(!negativ, 'mit Kommutator auch im Erklärmodus nie negativ');
+  state.kommutator = false;
+  resetPhysics();
+  for (let i = 0; i < 1200; i++) { stepPhysics(1 / 600); if (meterReading() < -1) negativ = true; }
+  assert.ok(negativ);
+  Object.assign(state, { kommutator: false, explain: false });
+});

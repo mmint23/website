@@ -4,7 +4,8 @@
 // Steht allein an der Stelle des Messgeräts oder, mit dem Messgerät parallel dazu, davor (setLampPlacement).
 // ------------------------------------------------------------------
 import * as THREE from 'three';
-import { LAMP } from './config.js';
+import { LAMP, METER } from './config.js';
+import { state } from './state.js';
 import { lampGlow } from './physik.js';
 import { addMesh } from './hilfen.js';
 import { mat } from './materialien.js';
@@ -12,10 +13,16 @@ import { scene } from './szene.js';
 
 const board = new THREE.Group();
 board.visible = false;
-// Platz der Steckplatte: allein (an der Stelle des Messgeräts) oder vor dem Messgerät, wenn es parallel angeschlossen ist
+// Platz der Steckplatte: allein (an der Stelle des Messgeräts) oder vor dem Messgerät, wenn es parallel angeschlossen ist –
+// dann dreht sie mit dem Messgerät um dessen Achse (state.meterDrehung)
 export function setLampPlacement(mitMessgeraet) {
   board.position.set(...(mitMessgeraet ? LAMP.POS_MIT_MESSGERAET : LAMP.POS));
   board.rotation.y = mitMessgeraet ? LAMP.ROT_MIT_MESSGERAET : LAMP.ROT;
+  if (mitMessgeraet && state.meterDrehung) {
+    const achse = new THREE.Vector3(METER.POS[0], 0, METER.POS[1]);
+    board.position.sub(achse).applyAxisAngle(new THREE.Vector3(0, 1, 0), state.meterDrehung).add(achse);
+    board.rotation.y += state.meterDrehung;
+  }
   board.updateMatrixWorld();
 }
 setLampPlacement(false);

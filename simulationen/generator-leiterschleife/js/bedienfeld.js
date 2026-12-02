@@ -8,12 +8,13 @@
 import { METER, SPEED_MAX, WIND_MAX, COIL, inVolt } from './config.js';
 import { state, ausWindpark, modus } from './state.js';
 import { endCrank, setHold, holdTo, rotor, electrons, park } from './physik.js';
-import { applyMagnetPoles, setRingsInstant } from './modell.js';
+import { applyMagnetPoles, setRingsInstant, kommutatorWechseln, kommutatorWechselLaeuft } from './modell.js';
 import { updateMeterFace, setMeterVisible, setDisplay, setMeterToo } from './messgeraet.js';
 import { onCrankGrab } from './ziehen.js';
 import { aufTausch, bauteilEinbauen, tauschLaeuft, NAMEN } from './bauteile.js';
+import { kommutatorSetzen, kommutatorLaeuft } from './kommutator.js';
 import { explainView, sideView } from './erklaerung.js';
-import { resetView as resetModelView, controls, setTable, setBildVersatz } from './szene.js';
+import { resetView as resetModelView, frontView, controls, setTable, setBildVersatz } from './szene.js';
 import { formatNumber } from './hilfen.js';
 import { showLink } from '../../../gemeinsam/link.js';
 import { adresseFuer, raum } from '../../../gemeinsam/verbindung.js';
@@ -26,11 +27,13 @@ const DISPLAYS = [['displayMeterBtn', 'meter'], ['displayLedBtn', 'led'], ['disp
 // Schalter (aria-pressed) und ihr Zustand; Festhalten gibt es rechts und im Erklär-Bedienfeld
 const TOGGLES = [['showBBtn', 'showB'], ['showVBtn', 'showV'], ['showFBtn', 'showF'], ['showElectronBtn', 'showElectron'], ['showTwoBtn', 'showTwoElectrons'],
   ['showManyBtn', 'showManyElectrons'], ['showRingsBtn', 'showRings'], ['magnetGlassBtn', 'magnetGlass'], ['plotBtn', 'showPlot'], ['explainPlotBtn', 'showPlot'],
+  ['sketchBtn', 'showSketch'], ['explainSketchBtn', 'showSketch'],
   ['pauseBtn', 'paused'], ['explainSlowBtn', 'slowMotion'], ['slowBtn', 'slowMotion'], ['explainHoldBtn', 'hold'], ['holdBtn', 'hold']];
 
 // Startansicht: im Erklärmodus nah an der Schleife (schräg von vorne oder von rechts)
 const resetView = () => {
   if (state.explain) (state.sideView ? sideView : explainView)(controls);
+  else if (state.sideView) frontView();
   else resetModelView();
 };
 
@@ -91,8 +94,18 @@ export function updateUi() {
   $('bauteileBtn').setAttribute('aria-pressed', String(state.bauteileZeigen));
   $('bauteileBtn').disabled = tausch;
   $('bauteilAuswahl').hidden = !state.bauteileZeigen;
-  $('bauteilStatus').hidden = !state.bauteileZeigen && state.bauteil === 'schleife' && !tausch;
-  $('bauteilStatus').textContent = tausch ? 'Bauteil wird getauscht …' : `Eingebaut: ${NAMEN[state.bauteil]}`;
+  const umsetzen = kommutatorLaeuft();
+  $('bauteilStatus').hidden = !state.bauteileZeigen && state.bauteil === 'schleife' && (!tausch || umsetzen);
+  $('bauteilStatus').textContent = tausch && !umsetzen ? 'Bauteil wird getauscht …' : `Eingebaut: ${NAMEN[state.bauteil] ?? '…'}`;
+  // Kommutator statt Schleifringe (kommutator.js, wie im Gleichstrommotor); während eines Umbaus gesperrt
+  $('kommutatorBtn').textContent = umsetzen ? (umsetzen === 'ab' ? 'Kommutator wird abgenommen …' : 'Kommutator wird aufgesetzt …')
+    : state.kommutator ? 'Kommutator abnehmen' : 'Kommutator aufsetzen';
+  $('kommutatorBtn').setAttribute('aria-pressed', String(state.kommutator));
+  $('kommutatorBtn').disabled = tausch;
+  // Erklärmodus: der Knopf zum An- und Abbauen heißt wie das Teil, das gerade gewählt ist; Wechsel über den Abbau
+  $('showRingsBtn').textContent = state.kommutator ? 'Kommutator' : 'Schleifringe';
+  $('explainKommutatorBtn').setAttribute('aria-pressed', String(state.kommutator));
+  $('explainKommutatorBtn').disabled = kommutatorWechselLaeuft();
   $('coilBtn').disabled = tausch || state.bauteil !== 'schleife';
   $('coilStatus').hidden = state.bauteil !== 'schleife';
   $('explainBtn').disabled = tausch;
@@ -101,8 +114,13 @@ export function updateUi() {
   $('explainBtn').classList.toggle('active', state.explain);
   $('meterSection').hidden = state.explain;
   for (const [id, key] of TOGGLES) $(id).setAttribute('aria-pressed', String(state[key]));
+  // 2D-Skizze (skizze.js) und ihre Größe
+  $('sketch').hidden = !state.showSketch;
+  $('sketch').classList.toggle('large', state.sketchLarge);
+  $('sketchSizeBtn').textContent = state.sketchLarge ? 'Kleiner' : 'Größer';
+  $('sketchSizeBtn').setAttribute('aria-pressed', String(state.sketchLarge));
   $('pauseBtn').textContent = state.paused ? 'Weiter' : 'Pause';
-  $('sideViewBtn').setAttribute('aria-pressed', String(state.sideView));
+  for (const id of ['sideViewBtn', 'modelSideViewBtn']) $(id).setAttribute('aria-pressed', String(state.sideView));
   $('holdBox').hidden = !state.hold;
   // Drehwinkel-Regler dort, wo man festhält: im Erklärmodus links unter „Festhalten“, sonst rechts unter
   // „Leiterschleife festhalten“ (derselbe Regler, nur umgehängt)
@@ -272,8 +290,9 @@ export function initUi() {
   holdSlider.addEventListener('blur', () => { holdSliderActive = false; });
   window.addEventListener('pointerup', () => { if (document.activeElement !== holdSlider) holdSliderActive = false; });
   $('resetView').addEventListener('click', resetView);
+  $('sketchSizeBtn').addEventListener('click', () => { state.sketchLarge = !state.sketchLarge; updateUi(); });
   // Ansicht von vorne (entlang der Welle) ein/aus; dreht man die Ansicht selbst, ist sie nicht mehr „von vorne“
-  $('sideViewBtn').addEventListener('click', () => {
+  for (const id of ['sideViewBtn', 'modelSideViewBtn']) $(id).addEventListener('click', () => {
     state.sideView = !state.sideView;
     resetView();
     updateUi();
@@ -298,6 +317,14 @@ export function initUi() {
       if (bauteilEinbauen(button.dataset.bauteil)) updateUi();
     });
   }
+  $('explainKommutatorBtn').addEventListener('click', () => {
+    kommutatorWechseln(updateUi);
+    updateUi();
+  });
+  $('kommutatorBtn').addEventListener('click', () => {
+    endCrank();
+    if (kommutatorSetzen(!state.kommutator)) updateUi();
+  });
   $('bauteileBtn').addEventListener('click', () => {
     state.bauteileZeigen = !state.bauteileZeigen;
     updateUi();

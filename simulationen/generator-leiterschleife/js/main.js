@@ -14,6 +14,8 @@ import { initUi, updateHoldSlider, updateParkStatus } from './bedienfeld.js';
 import { syncExplain } from './erklaerung.js';
 import './ziehen.js';
 import { syncBauteile } from './bauteile.js';
+import { syncKommutator } from './kommutator.js';
+import { zeichneSkizze } from './skizze.js';
 import { initTafel, oeffneTafel, tafelOffen, zuTafel, vonTafel } from '../../../gemeinsam/tafel/index.js';
 import { initLaser, laserKnopf } from '../../../gemeinsam/laser/laser.js';
 import { initLiveSteuerung, zuschauen, ansichtUebernehmen } from './live.js';
@@ -58,12 +60,14 @@ renderer.setAnimationLoop(() => {
   } else ansichtUebernehmen();
   updateParkStatus();
   syncModel(state.paused ? 0 : dt);
-  syncBauteile(dt);   // Tausch des Bauteils in Echtzeit (auch in der Zeitlupe)
+  syncBauteile(dt);   // Tausch des Bauteils bzw. Umsetzen des Kommutators in Echtzeit (auch in der Zeitlupe)
+  syncKommutator();
   syncMeter();
   syncLed();
   syncLamp();
   syncExplain();
   updateHoldSlider();
   updatePlot();
+  zeichneSkizze();   // zeichnet nur, wenn eingeblendet (zeichnet aber immer den Verlauf mit)
   renderer.render(scene, camera);
 });

@@ -57,7 +57,17 @@ export const TABLE_TOP = -(MAGNET.GAP / 2 + MAGNET.THICK);
 // Welle (liegt in zwei Lagerböcken), Schleifringe, Bürsten, Kurbel
 export const SHAFT = { R: 0.4, X_MIN: -15, X_MAX: 15, BEARINGS: [-9.5, 13.6] };   // BEARINGS: x der Lagerböcke
 export const RINGS = { X: [9, 11.5], R: 1.3, WIDTH: 0.9, SLEEVE_R: 1.0, LEAD_R: 1.15 };   // LEAD_R: Zuleitungen liegen auf der Hülse
-export const RINGS_ANIM = 1.8;   // Erklärmodus: Dauer des An- bzw. Abbaus der Schleifringe in s
+export const RINGS_ANIM = 1.8;
+// Kommutator statt der Schleifringe (Knopf „Kommutator aufsetzen“, kommutator.js): ein geteilter Ring aus zwei
+// Halbschalen an der Stelle der beiden Schleifringe (die Zuleitungen enden darunter, A an der vorderen, B an der
+// hinteren Halbschale). Die Lücken liegen quer zur Schleife: Die Bürsten drücken waagrecht von beiden Seiten an und
+// wechseln die Halbschale, wenn die Schleife quer zum Feld steht (U = 0). Liegt eine Bürste ganz über einer Lücke,
+// ist der Kreis offen: |Abstand zur Lückenmitte| < LUECKE − BUERSTE.
+export const KOMMUTATOR = {
+  X: (RINGS.X[0] + RINGS.X[1]) / 2, BREITE: RINGS.X[1] - RINGS.X[0] + RINGS.WIDTH, R: RINGS.R,
+  LUECKE: 12 * Math.PI / 180,      // halbe Breite einer Lücke
+  BUERSTE: 5 * Math.PI / 180,      // halbe Breite einer Bürste
+};   // Erklärmodus: Dauer des An- bzw. Abbaus der Schleifringe in s
 export const CRANK = { X: -13, ARM: 5, KNOB_LEN: 3.5 };
 
 // Physikalische Modellgrößen (SI)
@@ -104,6 +114,9 @@ export const METER = {
   // Messbereiche in mV: ±3, ±10, ±15, ±30 mV (±15: Leiterschleife und Spule im selben Maßstab) und im Volt-Bereich
   // ±0,3, ±1, ±3 V (state.range bleibt in mV). Dort zuckt der Zeiger kaum: Die Schleife liefert nur Millivolt.
   RANGES: [3, 10, 15, 30, 300, 1000, 3000],
+  // Standplatz (x, z der Drehachse) und Grundstellung (leicht zum Betrachter gedreht); am Gehäuse greifen und
+  // seitlich ziehen dreht es um die Senkrechte, höchstens DREH_MAX nach jeder Seite (ziehen.js)
+  POS: [27, 3], ROT: -0.3, DREH_MAX: Math.PI / 2, DREH_PRO_PIXEL: 0.01,
 };
 // Messbereich im Volt-Bereich? (Skala, Schalter und U-t-Diagramm dann in V)
 export const inVolt = range => range >= 300;

@@ -13,8 +13,8 @@ Eigenständige Simulation; die Simulation **Generator-Windpark** bettet sie ein:
 
 **Bedienfeld im Modell (rechts)**, in derselben Reihenfolge wie das linke Feld im Erklärmodus: oben Link/QR-Code,
 Schülermodus und „Erklärung“; **Antrieb** (Wind, Drehzahl oder Kurbel, „Anhalten“, Zeitlupe, Festhalten mit
-Drehwinkel-Regler); **Anzeige** (Messgerät, LED oder Glühlampe, Messbereich, U-t-Diagramm); **Aufbau** (Magnet
-umdrehen, Spule mit 5 Windungen).
+Drehwinkel-Regler); **Anzeige** (Messgerät, LED oder Glühlampe, Messbereich, U-t-Diagramm, Ansicht von vorne, 2D-Skizze); **Aufbau** (Magnet
+umdrehen, Spule mit 5 Windungen, Kommutator aufsetzen).
 
 In der Simulation stehen **keine Erklärtexte, die den physikalischen Inhalt vorwegnehmen** (z. B. dass beim Drehen
 eine Wechselspannung entsteht oder dass die Spule die Spannung vervielfacht) – das sollen die Schüler selbst
@@ -24,6 +24,11 @@ herausfinden. Es bleiben Überschrift, Bedienhinweise und rein beschreibende Ang
   dem Tisch. Die Welle läuft von vorne (Kurbel) nach hinten (Schleifringe, Bürsten); von vorne gesehen steht der
   Nordpol links, der Südpol rechts – **das Feld geht von links nach rechts**, quer zur Welle. Die Welle liegt in zwei
   Lagerböcken, das Messgerät steht rechts daneben; die Kabel laufen von den Bürsten hinten um den Magneten herum.
+  **Das Messgerät lässt sich drehen:** am Gehäuse mit Maus oder Finger greifen und seitlich ziehen (nach rechts ziehen
+  dreht die Front nach rechts), bis 90° nach jeder Seite aus der Grundstellung, auch in der Pause. Die Kabel werden dabei
+  neu gelegt (bei starker Drehung nach rechts außen um die vordere linke Ecke), eine parallel angeschlossene Glühlampe
+  dreht mit. Der Winkel steht in `state.meterDrehung` und geht bei der Live-Steuerung mit (Technik: `ziehen.js`,
+  `messgeraet.js`).
   Die Startansicht schaut von vorne (etwas von oben) entlang der Welle in den offenen Spalt des Magneten. Im
   Erklärmodus sind Tisch und Lagerböcke ausgeblendet (dann lässt sich die Ansicht auch von unten drehen). Welle mit rechteckiger
   Leiterschleife, zwei Schleifringe mit Kohlebürsten (die Zuleitungen liegen sichtbar auf der Isolierhülse:
@@ -53,6 +58,10 @@ herausfinden. Es bleiben Überschrift, Bedienhinweise und rein beschreibende Ang
   läuft). Mit der Kurbel oder dem Regler „Drehwinkel“ (0°–360°) lässt sie sich in jede Stellung drehen;
   beim Loslassen bleibt sie stehen.
 - Magnet umdrehen (N ↔ S), Zeitlupe (¼).
+- **Ansicht von vorne** (unter „Anzeige“, wie im Erklärmodus): Blick entlang der Welle von der Seite der Kurbel, knapp
+  von oben (die Kamera bleibt über dem Tisch). Kurbel bzw. Windrotor und der vordere Lagerbock sind dann ausgeblendet,
+  sie lägen genau vor der Schleife. Nochmal gedrückt geht es zurück zur Startansicht; dreht man die Ansicht selbst,
+  ist der Knopf wieder aus. Derselbe Zustand wie im Erklärmodus (`state.sideView`).
 - Beobachtung: Bei langsamer Drehung pendelt der Zeiger mit. Ab etwa 2 Umdrehungen pro Sekunde kann der
   träge Zeiger (Eigenfrequenz 1,2 Hz) nicht mehr folgen und zittert nur um die Null – wie bei einem echten
   Demonstrations-Messgerät. Das Diagramm zeigt die Wechselspannung trotzdem.
@@ -107,6 +116,63 @@ hellgrauer Block, um den sie gewickelt sind.
 - Technik: `js/bauteile.js` (Bauteile, Ablage, Ablaufsteuerung wie `teile.js` im Gleichstrommotor), Tauschzustand
   `umbau` und Spannung (`windungen()`) in `physik.js`, Bürsten in `modell.js`, Größen in `config.js` (`ANKER`).
 
+## Kommutator statt Schleifringe
+
+Wie im **Gleichstrommotor** lässt sich ein Kommutator aufsetzen: Knopf **„Kommutator aufsetzen“** im Bedienfeld unter
+„Aufbau“ (nochmal: „Kommutator abnehmen“). Auch hier steht kein Erklärtext – dass jetzt eine (pulsierende)
+Gleichspannung entsteht, sieht man an Zeiger, U-t-Diagramm und LED.
+
+- **Aufbau:** ein geteilter Ring aus zwei Halbschalen auf der Isolierhülse, zur Unterscheidung in zwei Farben wie im
+  Motor `leiterschleife_magnetfeld` (an Längsseite A gold, an B türkis), an der Stelle der beiden
+  Schleifringe. Die Zuleitung von Längsseite A endet an der einen Halbschale, die von B an der anderen. Die Lücken
+  liegen quer zur Schleife. Zwei Kohlebürsten drücken waagrecht von links (rotes Kabel) und rechts (blaues Kabel) an;
+  ihre Halter führen zu denselben Anschlüssen wie bei den Schleifringen, die Kabel bleiben also gleich.
+- **Umsetzen (animiert, etwa 6 s):** Die Bürsten gehen nach unten, der hintere Lagerbock rückt zur Seite, die
+  Schleifringe gleiten über das Wellenende und kommen in eine **Ablage hinter dem Magneten** (zwei Böcke mit Schild
+  „Schleifringe“ und „Kommutator“), der Kommutator kommt von dort und gleitet auf die Welle, dann Lagerbock und Bürsten
+  zurück. Abnehmen rückwärts. Solange steht die Welle und der Kreis ist offen; der Knopf zeigt „Kommutator wird
+  aufgesetzt …“, „Erklärung“ und der Bauteiltausch sind gesperrt (dieselbe Ablaufsteuerung wie beim Bauteiltausch).
+  Die Ablage ist nur zu sehen, solange der Kommutator aufgesetzt ist oder umgesetzt wird.
+- **Physik:** Die Bürsten wechseln die Halbschale, wenn die Schleife quer zum Feld steht (φ = 0°, 180°, dort ist
+  U = 0). Liegt eine Bürste ganz über einer Lücke (±7° um diese Stellungen: Lücke 24°, Bürste 10°), ist der Kreis
+  offen. Zwischen den Klemmen liegt also |U| der Schleife an: beim Vorwärtsdrehen (Nordpol links) stets positiv,
+  rückwärts oder mit umgedrehtem Magneten stets negativ. Das gilt für Messgerät, Diagramm, LED (leuchtet bei jeder
+  Halbschwingung) und Glühlampe, für die Leiterschleife wie für die Spulen.
+- Funktioniert mit allen Bauteilen auf der Welle (Leiterschleife, Spule mit 5 Windungen, Spule, Spule mit Eisenkern),
+  ihre Zuleitungen enden an denselben Stellen.
+- **Im Erklärmodus** gibt es unter „Aufbau“ den Schalter **„Kommutator statt Schleifringe“** (derselbe Zustand wie im
+  Modell). Der Knopf zum An- und Abbauen heißt dann „Kommutator“ statt „Schleifringe“: Die Halbschalen gleiten wie
+  sonst die Ringe von rechts auf die Welle, die Zuleitungen wachsen, zuletzt kommen die Bürsten von unten. Wird bei
+  angebautem Teil umgeschaltet, wird erst abgebaut, dann gewechselt und wieder angebaut (in der Pause sofort). Mit
+  „viele e⁻“ stehen die Pole „+“ und „−“ dann über den Bürsten statt über den Ringen: je nachdem, welche Halbschale die
+  Bürste berührt, also beim Vorwärtsdrehen stets „+“ an der roten (links) und „−“ an der blauen Bürste – während die
+  Pole an den Enden der Schleife wechseln. Über einer Lücke steht kein Pol. Bei der Live-Steuerung geht
+  `state.kommutator` mit, das zuschauende Gerät übernimmt das Umsetzen am Ende, ohne Animation.
+- Technik: `js/kommutator.js` (Halbschalen, Ablage, Animation), Polung in `physik.js` (`kommutatorPolung`,
+  `klemmenSpannung`), Bürsten in `modell.js`, Maße in `config.js` (`KOMMUTATOR`).
+
+## 2D-Skizze (Blick von hinten)
+
+Knopf **„2D-Skizze (Blick von hinten)“** im Modell unter „Anzeige“ und im Erklärmodus unter „Erklärung“ (wie die
+Schaltskizze im Motor `leiterschleife_magnetfeld`). Die Skizze schaut entlang der Welle von hinten, also von der Seite
+des Kommutators – gegenüber der Ansicht von vorne gespiegelt, der Nordpol liegt hier rechts. Sie dreht mit der
+3D-Schleife mit. Gedacht dafür, dass die Schüler erkennen, wie der Kommutator aus der Wechselspannung eine
+Gleichspannung macht; dazu steht in der Skizze bewusst kein Erklärtext.
+
+- **Oben:** Pole mit Feldlinien, die Schleife als Strich mit den Längsseiten A (gold) und B (türkis), der Kommutator
+  (Halbschalen gold und türkis, gestrichelt mit A bzw. B verbunden) bzw. die Schleifringe (innen A, außen B mit einer
+  Aussparung für die rechte Bürste), die Bürsten und das Messgerät (blaues Kabel links an „−“, rotes rechts an „+“).
+- **„+“ und „−“** stehen an den Enden A und B der Schleife und an den beiden Bürsten, sobald eine merkliche Spannung
+  anliegt: An der Schleife wechseln sie jede halbe Umdrehung, an den Bürsten mit Kommutator nicht. Liegen die Bürsten
+  über den Lücken, sind sie rot umkreist (Kreis offen).
+- **Unten ein kleines Diagramm** über dieselbe Zeit wie das U-t-Diagramm: gestrichelt die Spannung zwischen A und B
+  (an der Schleife), rot die Spannung an den Bürsten. Mit Schleifringen liegen beide Kurven aufeinander, mit
+  Kommutator ist die rote die „umgeklappte“ gestrichelte.
+- **„Größer“** vergrößert die Skizze (Beamer). Im Modell steht sie links unter der Überschrift, im Erklär- und
+  Schülermodus rechts oben, auf schmalen Bildschirmen klein oben rechts. `state.showSketch` und `state.sketchLarge`
+  gehen bei der Live-Steuerung mit.
+- Technik: `js/skizze.js` (Canvas, jedes Bild neu gezeichnet; der Verlauf für das Diagramm wird immer mitgeschrieben).
+
 ## Messbereich in mV oder V
 
 Unter **„Anzeige“** wählt man zuerst die Einheit (**mV** oder **V**), darunter den Bereich: ±3 / ±10 / ±15 / ±30 mV
@@ -144,7 +210,7 @@ geht mit der Kamera näher heran. Dann gibt es **nur ein Bedienfeld (links)** �
 Schaltern (zu Beginn ist keine Größe eingeblendet). Von oben nach unten: **Tafel** (grün), Link/QR-Code und „Zurück
 zum Modell“, **Antrieb** (Wind, Drehzahl oder Kurbel; Pause und Zeitlupe nebeneinander, Festhalten mit
 Drehwinkel-Regler), **Erklärung** (B, v, F_L, Elektronen, Ansicht von vorne, Magnet durchsichtig, U-t-Diagramm) und
-**Aufbau** (Magnet umdrehen, Schleifringe, Spule mit 5 Windungen). „Anhalten“ gibt es nur im Modell. Das Modell
+**Aufbau** (Magnet umdrehen, Schleifringe bzw. Kommutator, Kommutator statt Schleifringe, Spule mit 5 Windungen). „Anhalten“ gibt es nur im Modell. Das Modell
 rückt in die freie Fläche neben dem Feld, das U-t-Diagramm steht unten rechts. Die einzelnen Schalter:
 
 - **B:** Feldlinien zwischen den Polen (von N nach S)
@@ -163,6 +229,8 @@ rückt in die freie Fläche neben dem Feld, das U-t-Diagramm steht unten rechts.
   Erst gleiten die Ringe von rechts auf die Welle, dann wachsen die Zuleitungen zu den Ringen, zuletzt kommen
   die Bürsten von unten (beim Abnehmen rückwärts, insgesamt 1,8 s).
   Die Pole „−“ und „+“ stehen dann über den Ringen – so sieht man, welcher Pol an welchem Ring liegt.
+- **Kommutator statt Schleifringe:** baut statt der Ringe den Kommutator an (siehe „Kommutator statt Schleifringe“);
+  die Pole stehen dann über den Bürsten.
 - **Pause / Weiter, Zeitlupe, Festhalten** (dieselben Schalter wie rechts); festgehalten erscheint der
   Drehwinkel-Regler im Erklärmodus direkt darunter im linken Feld (sonst rechts unter „Festhalten“)
 - **Magnet durchsichtig:** Polblöcke und Joch werden durchsichtig (Deckkraft 0,3), so sieht man die Schleife auch
@@ -327,6 +395,8 @@ generator-leiterschleife/
 │   ├── modell.js       # Magnet, Welle, Leiterschleife, Schleifringe, Bürsten, Kurbel
 │   ├── messgeraet.js   # Zeigermessgerät (mV/V) und Kabel; Umschalten auf LED bzw. Glühlampe, auch beides
 │   ├── led.js          # LED statt Messgerät (Gedankenexperiment, wie in leiterschaukel-induktion)
+│   ├── skizze.js       # 2D-Skizze, Blick von hinten: Schleife, Kommutator/Schleifringe, Bürsten, Pole, kleines Diagramm
+│   ├── kommutator.js   # Kommutator statt Schleifringe: Halbschalen, Ablage, Auf- und Absetzen (Animation)
 │   ├── bauteile.js     # Bauteile tauschen: Leiterschleife, Spule 1000 Windungen, mit Eisenkern (Ablage, Animation)
 │   ├── gluehlampe.js   # Glühlampe 3,5 V (realistisch), allein oder mit Messgerät parallel
 │   ├── diagramm.js     # U-t-Diagramm
