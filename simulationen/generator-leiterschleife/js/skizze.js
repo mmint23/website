@@ -2,18 +2,17 @@
 // 2D-Skizze: Blick von hinten entlang der Welle (von der Seite des Kommutators, wie die Schaltskizze im Motor
 // leiterschleife_magnetfeld von vorne). Gegenüber der Ansicht von vorne gespiegelt: Der Nordpol liegt hier rechts.
 // Pole und Feld, die Schleife als Strich mit den Enden A (gold) und B (türkis), mitdrehend der Kommutator (Halbschalen
-// in denselben Farben) bzw. die Schleifringe, die festen Bürsten und das Messgerät. „+“ und „−“ stehen an den Enden
-// der Schleife und an den Bürsten. Darunter ein kleines Diagramm mit der Spannung der Schleife (zwischen A und B) und
-// der Spannung an den Bürsten – mit Kommutator wird aus der einen eine Gleichspannung. Rein beschreibend, ohne
-// Erklärtext (README).
+// in denselben Farben) bzw. die Schleifringe, die festen Bürsten und das Messgerät. Darunter ein kleines Diagramm mit
+// der Spannung der Schleife (zwischen A und B) und der Spannung an den Bürsten. Bewusst ohne „+“/„−“ und mit
+// einfarbigem Stromkreis: Polung und Gleichrichtung sollen die Schüler selbst herausfinden (README).
 // ------------------------------------------------------------------
-import { KOMMUTATOR, B_FIELD, LOOP_AREA, PLOT_SECONDS, PLOT_SECONDS_WIND } from './config.js';
+import { KOMMUTATOR, PLOT_SECONDS, PLOT_SECONDS_WIND } from './config.js';
 import { state } from './state.js';
-import { rotor, clock, ringVoltage, klemmenSpannung, kommutatorPolung, windungen } from './physik.js';
+import { rotor, clock, ringVoltage, klemmenSpannung, kommutatorPolung } from './physik.js';
 
 const $ = id => document.getElementById(id);
 const INK = '#33404d', COPPER = '#c46a2b', GOLD = '#e0a526', TUERKIS = '#26a69a';
-const ROT = '#c62828', BLAU = '#1565c0', PLUS = '#c62828', MINUS = '#1565c0', LUECKE = '#d32f2f';
+const ROT = '#c62828', LUECKE = '#d32f2f';
 
 function pfeilspitze(ctx, x, y, winkel, groesse = 8) {
   ctx.beginPath();
@@ -22,18 +21,6 @@ function pfeilspitze(ctx, x, y, winkel, groesse = 8) {
   ctx.lineTo(x - groesse * Math.cos(winkel + 0.45), y - groesse * Math.sin(winkel + 0.45));
   ctx.closePath();
   ctx.fill();
-}
-
-// Kreis mit „+“ bzw. „−“
-function pol(ctx, x, y, plus, r) {
-  ctx.fillStyle = plus ? PLUS : MINUS;
-  ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill();
-  ctx.strokeStyle = '#fff';
-  ctx.lineWidth = Math.max(1.5, r * 0.28);
-  ctx.beginPath();
-  ctx.moveTo(x - r * 0.55, y); ctx.lineTo(x + r * 0.55, y);
-  if (plus) { ctx.moveTo(x, y - r * 0.55); ctx.lineTo(x, y + r * 0.55); }
-  ctx.stroke();
 }
 
 // Verlauf für das kleine Diagramm: Spannung der Schleife und an den Bürsten über der Simulationszeit
@@ -109,16 +96,15 @@ export function zeichneSkizze() {
   ctx.lineWidth = 3;
   ctx.beginPath(); ctx.moveTo(pa.x, pa.y); ctx.lineTo(pb.x, pb.y); ctx.stroke();
 
-  // Bürsten, Leitungen zum Messgerät: rote Bürste rechts (Plus-Buchse), blaue links
+  // Bürsten, Leitungen zum Messgerät (einfarbig)
   const bw = 4 * u, bh = Math.max(2.5 * u, 2 * rc * Math.tan(KOMMUTATOR.BUERSTE));
   const linksEnde = komm ? cx - rc - 3.5 * u : cx - rc - 6.5 * u;
   const rechtsEnde = komm ? cx + rc + 3.5 * u : cx + rc + 1.75 * u;
   const yM = 64 * u, rM = 6 * u, xL = 17 * u, xR = W - 17 * u;
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = BLAU;
-  ctx.beginPath(); ctx.moveTo(linksEnde, cy); ctx.lineTo(xL, cy); ctx.lineTo(xL, yM); ctx.lineTo(cx - rM, yM); ctx.stroke();
-  ctx.strokeStyle = ROT;
-  ctx.beginPath(); ctx.moveTo(rechtsEnde, cy); ctx.lineTo(xR, cy); ctx.lineTo(xR, yM); ctx.lineTo(cx + rM, yM); ctx.stroke();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = INK;
+  ctx.beginPath(); ctx.moveTo(linksEnde, cy); ctx.lineTo(xL, cy); ctx.lineTo(xL, yM); ctx.lineTo(cx - rM, yM);
+  ctx.moveTo(rechtsEnde, cy); ctx.lineTo(xR, cy); ctx.lineTo(xR, yM); ctx.lineTo(cx + rM, yM); ctx.stroke();
   // Messgerät
   ctx.fillStyle = '#fff';
   ctx.strokeStyle = INK;
@@ -129,11 +115,6 @@ export function zeichneSkizze() {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('V', cx, yM + 0.3 * u);
-  ctx.font = `bold ${4.5 * u}px system-ui, sans-serif`;
-  ctx.fillStyle = MINUS;
-  ctx.fillText('−', cx - rM - 2.5 * u, yM - 3.5 * u);
-  ctx.fillStyle = PLUS;
-  ctx.fillText('+', cx + rM + 2.5 * u, yM - 3.5 * u);
 
   // Kommutator (Halbschalen drehen mit der Schleife) bzw. Schleifringe
   ctx.lineCap = 'butt';
@@ -176,24 +157,11 @@ export function zeichneSkizze() {
     ctx.fillRect(rechtsEnde - bw, cy - bh / 2, bw, bh);
   }
 
-  // Pole: an den Enden der Schleife und an den Bürsten (nur, solange eine merkliche Spannung anliegt)
-  const scheitel = Math.abs(windungen() * B_FIELD * LOOP_AREA * rotor.omega);
-  const deutlich = v => scheitel > 0 && Math.abs(v) > 0.12 * scheitel;
-  const uSchleife = ringVoltage(), uBuersten = klemmenSpannung();
-  if (deutlich(uSchleife)) {
-    for (const [p, s] of [[pa, 1], [pb, -1]]) {
-      const plusHier = (s > 0) === (uSchleife > 0);   // U > 0: A ist Pluspol
-      pol(ctx, p.x + 9 * u * s * richtungA.x, p.y + 9 * u * s * richtungA.y, plusHier, 2.8 * u);
-    }
-  }
   if (komm && kommutatorPolung() === 0) {
     // Bürste über einer Lücke: Kreis offen
     ctx.strokeStyle = LUECKE;
     ctx.lineWidth = 2;
     for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(cx + s * (rc + 1.5 * u), cy, 4.5 * u, 0, 2 * Math.PI); ctx.stroke(); }
-  } else if (deutlich(uBuersten)) {
-    pol(ctx, xR - 6 * u, cy - 6 * u, uBuersten > 0, 2.8 * u);    // rote Bürste rechts
-    pol(ctx, xL + 6 * u, cy - 6 * u, uBuersten < 0, 2.8 * u);    // blaue Bürste links
   }
   // Längsseiten A und B
   for (const [p, farbe, name] of [[pa, GOLD, 'A'], [pb, TUERKIS, 'B']]) {
