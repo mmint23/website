@@ -275,6 +275,22 @@ siehe [`gemeinsam/tafel/README.md`](../../gemeinsam/tafel/README.md); Lehrerseit
 Das Bild ist eine SVG-Datei und lässt sich mit einem Texteditor ändern – aber nicht mehr verschieben, sobald
 Zeichnungen geteilt wurden (die Koordinaten beziehen sich auf das Bild).
 
+## Erklärung: Kommutator
+
+Knopf **„Erklärung: Kommutator“** im Bedienfeld (unter „Erklärung: Elektronen in der Schleife“): derselbe Erklärmodus
+mit allen Schaltern, nur ist der **Kommutator schon angebaut** (mit Zuleitungen und Bürsten). Die Enden des
+Stromkreises sind die beiden Messingknöpfe unten an den Bürstenhaltern (vorne der Anschluss von Ring 1, an dem beim
+Kommutator die linke Bürste hängt, dahinter der von Ring 2).
+
+- **„Pole an den Enden“** (unter „Erklärung“, nur in diesem Modus) zeigt neben den beiden Knöpfen (auf der Seite der zugehörigen Bürste) „+“ bzw. „−“, solange
+  dort eine merkliche Spannung anliegt (positive Klemmenspannung ⇒ am Anschluss von Ring 1 „+“). Liegen die Bürsten über den Lücken des Kommutators, steht die Schleife still oder ist festgehalten,
+  gibt es keine Pole. Mit Kommutator bleiben sie beim Vorwärtsdrehen immer gleich.
+- Der Knopf zum An- und Abbauen der Schleifringe fehlt hier; **„Kommutator statt Schleifringe“** bleibt zum Vergleich:
+  Mit Schleifringen wechseln die Pole an den Enden jede halbe Umdrehung.
+- „Zurück zum Modell“ setzt wieder auf die Welle, was vorher dort war (Kommutator oder Schleifringe).
+- Technik: `state.explainKomm` und `state.showKlemmenPole` (gehen bei der Live-Steuerung mit), `setExplain(on, true)` in
+  `bedienfeld.js`, Lage der Enden in `modell.js` (`KLEMMEN`), Pole in `erklaerung.js`.
+
 ## Schülermodus (z. B. für eine Lehrprobe)
 
 Der **Erklärmodus ohne den Knopf F_L**: Die Schüler arbeiten mit B, v, Elektronen, Schleifringen, Spule, Pause,
