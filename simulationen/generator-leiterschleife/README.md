@@ -159,7 +159,9 @@ des Kommutators – gegenüber der Ansicht von vorne gespiegelt, der Nordpol lie
 3D-Schleife mit. Gedacht dafür, dass die Schüler erkennen, wie der Kommutator aus der Wechselspannung eine
 Gleichspannung macht; dazu steht in der Skizze bewusst kein Erklärtext.
 
-- **Oben:** Pole mit Feldlinien, die Schleife als Strich mit den Längsseiten A (gold) und B (türkis), der Kommutator
+- **Oben:** Pole mit Feldlinien, die Schleife als Strich mit den Längsseiten A (gold) und B (türkis) – als helle,
+  leere Kreise, der Buchstabe steht schräg rechts oberhalb daneben (so lässt sich auf einem Screenshot die
+  Stromrichtung ⊙/⊗ einzeichnen) –, der Kommutator
   (Halbschalen gold und türkis, gestrichelt mit A bzw. B verbunden) bzw. die Schleifringe (innen A, außen B mit einer
   Aussparung für die rechte Bürste), die Bürsten und das Messgerät. Liegen die Bürsten über den Lücken, sind sie rot
   umkreist (Kreis offen).
