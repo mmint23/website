@@ -163,15 +163,21 @@ export function zeichneSkizze() {
     ctx.lineWidth = 2;
     for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(cx + s * (rc + 1.5 * u), cy, 4.5 * u, 0, 2 * Math.PI); ctx.stroke(); }
   }
-  // Längsseiten A und B
+  // Längsseiten A und B: heller Kreis mit farbigem Rand (Platz, um auf einem Screenshot die Stromrichtung ⊙/⊗
+  // einzuzeichnen), der Buchstabe schräg rechts oberhalb daneben – immer in derselben Richtung, damit er nicht in das
+  // Messgerät rückt
   for (const [p, farbe, name] of [[pa, GOLD, 'A'], [pb, TUERKIS, 'B']]) {
-    ctx.fillStyle = COPPER;
+    ctx.fillStyle = '#fbf3ec';
     ctx.strokeStyle = farbe;
     ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(p.x, p.y, 4.5 * u, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#fff';
+    const lx = p.x + 6 * u, ly = p.y - 6 * u;
     ctx.font = `bold ${4.5 * u}px system-ui, sans-serif`;
-    ctx.fillText(name, p.x, p.y + 0.3 * u);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.strokeText(name, lx, ly);
+    ctx.fillStyle = INK;
+    ctx.fillText(name, lx, ly);
   }
 
   // ---------------- kleines Diagramm: Spannung der Schleife (gestrichelt) und an den Bürsten
