@@ -5,13 +5,13 @@
 // Schleifringen) zeigen „−“ und „+“ Elektronenüberschuss und -mangel. Alles einzeln schaltbar, zu Beginn aus.
 // ------------------------------------------------------------------
 import * as THREE from 'three';
-import { EXPLAIN, RINGS, LOOP, KOMMUTATOR } from './config.js';
+import { EXPLAIN, RINGS, LOOP, KOMMUTATOR, B_FIELD, LOOP_AREA } from './config.js';
 import { state } from './state.js';
 import {
   electrons, sidePosition, sideVelocity, electronForce, pathPoint, SINGLE_REST, SECOND_REST, manyRestPositions, manyPositions,
-  manyShiftLimit, kommutatorPolung,
+  manyShiftLimit, kommutatorPolung, klemmenSpannung, windungen, rotor,
 } from './physik.js';
-import { rotorGroup, ringsAttached } from './modell.js';
+import { rotorGroup, ringsAttached, KLEMMEN } from './modell.js';
 import { aufbau, camera } from './szene.js';
 
 const COLOR_V = '#2e7d32', COLOR_F = '#c62828';
@@ -118,6 +118,13 @@ const kommPoles = [-1, 1].map(seite => {
   pole.position.set(KOMMUTATOR.X, KOMMUTATOR.R + 1.6, seite * (KOMMUTATOR.R + 1.4));
   return pole;
 });
+// „Erklärung: Kommutator“: unter den beiden Enden des Stromkreises (Messingknöpfe an den Bürstenhaltern), Knopf
+// „Pole an den Enden“
+const klemmenPoles = KLEMMEN.map(ort => {
+  const pole = sprite(plusMaterial, POLE_R * 1.3, 11, aufbau);
+  pole.position.copy(ort);
+  return pole;
+});
 const POLE_SHIFT = 1;          // ab dieser Verschiebung der Elektronen (cm) erscheinen die Pole
 
 // ---------------- Pfeile (Koordinaten des Aufbaus, wie die Physik), je Längsseite einer für v und einer für F_L
@@ -199,6 +206,16 @@ export function syncExplain() {
     pole.visible = shown && !(poles === kommPoles && polung === 0);
     pole.material = (ende[i] === 1) === bMinus ? minusMaterial : plusMaterial;
     pole.scale.setScalar(size);
+  });
+  // Pole an den Enden des Stromkreises: der erste Knopf ist der Anschluss von Ring 1 (klemmenSpannung > 0: dort „+“).
+  // Nur bei angebauten Bürsten und merklicher Spannung (über einer Lücke des Kommutators: keine)
+  const scheitel = Math.abs(windungen() * B_FIELD * LOOP_AREA * rotor.omega);
+  const uKlemmen = klemmenSpannung();
+  const klemmenAn = on && state.explainKomm && state.showKlemmenPole && angebaut && scheitel > 0
+    && Math.abs(uKlemmen) > 0.12 * scheitel;
+  klemmenPoles.forEach((pole, i) => {
+    pole.visible = klemmenAn;
+    pole.material = (i === 0) === (uKlemmen > 0) ? plusMaterial : minusMaterial;
   });
   for (const side of [0, 1]) {
     const p = sidePosition(side);

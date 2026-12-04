@@ -282,6 +282,12 @@ RINGS.X.forEach((x, i) => {
     [x, ANSCHLUSS_Y, 0]], 0.22, mat.brass, kommBuersten);
 });
 
+// ---------------- Enden des Stromkreises im Erklärmodus „Erklärung: Kommutator“: die beiden Messingknöpfe unten an den
+// Bürstenhaltern (Anschluss von Ring 1 bzw. Ring 2, beim Kommutator die linke bzw. rechte Bürste). Unter ihnen zeigt
+// erklaerung.js auf Wunsch „+“ und „−“ – jeweils seitlich daneben, auf der Seite der zugehörigen Kommutator-Bürste
+// (Ring 1: links, −z; Ring 2: rechts, +z), damit sich die Zeichen nicht überdecken.
+export const KLEMMEN = RINGS.X.map((x, i) => new THREE.Vector3(x, ANSCHLUSS_Y, (i === 0 ? -1 : 1) * 2.4));
+
 // ---------------- Feldlinien zwischen den Polen (Erklärmodus, Knopf „B“): Pfeile vom Nord- zum Südpol, gebaut wie der
 // Magnet stehend (vom oberen zum unteren Pol) und um LIEGEND gedreht – von hinten nach vorne; bei Südpol hinten wird die
 // Gruppe gespiegelt (scale.y = −1), dann zeigen die Spitzen nach hinten.

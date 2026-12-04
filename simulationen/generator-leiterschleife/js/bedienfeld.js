@@ -27,7 +27,7 @@ const DISPLAYS = [['displayMeterBtn', 'meter'], ['displayLedBtn', 'led'], ['disp
 // Schalter (aria-pressed) und ihr Zustand; Festhalten gibt es rechts und im Erklär-Bedienfeld
 const TOGGLES = [['showBBtn', 'showB'], ['showVBtn', 'showV'], ['showFBtn', 'showF'], ['showElectronBtn', 'showElectron'], ['showTwoBtn', 'showTwoElectrons'],
   ['showManyBtn', 'showManyElectrons'], ['showRingsBtn', 'showRings'], ['magnetGlassBtn', 'magnetGlass'], ['plotBtn', 'showPlot'], ['explainPlotBtn', 'showPlot'],
-  ['sketchBtn', 'showSketch'], ['explainSketchBtn', 'showSketch'],
+  ['sketchBtn', 'showSketch'], ['explainSketchBtn', 'showSketch'], ['klemmenPoleBtn', 'showKlemmenPole'],
   ['pauseBtn', 'paused'], ['explainSlowBtn', 'slowMotion'], ['slowBtn', 'slowMotion'], ['explainHoldBtn', 'hold'], ['holdBtn', 'hold']];
 
 // Startansicht: im Erklärmodus nah an der Schleife (schräg von vorne oder von rechts)
@@ -40,7 +40,7 @@ const resetView = () => {
 // Nur ein Bedienfeld (links) im Erklärmodus und im Schülermodus. Diese Bedienelemente wandern dann aus dem rechten
 // Bedienfeld nach links (Ziel: Element im linken Feld) und wieder an ihren Platz zurück (Merkzeichen an der alten Stelle)
 const UMZUG = [['windparkLink', 'obenPlatz'], ['linkBtn', 'obenPlatz'], ['laserBtn', 'obenPlatz'], ['schuelerModusBtn', 'obenPlatz'],
-  ['schuelerQrBtn', 'obenPlatz'], ['explainBtn', 'obenPlatz'],
+  ['schuelerQrBtn', 'obenPlatz'], ['explainBtn', 'obenPlatz'], ['explainKommBtn', 'obenPlatz'],
   ['driveButtons', 'antriebPlatz'], ['windBox', 'antriebPlatz'], ['speedBox', 'antriebPlatz'], ['crankInfo', 'antriebPlatz'],
   ['flipBtn', 'magnetPlatz']];
 const merkzeichen = new Map();
@@ -112,6 +112,12 @@ export function updateUi() {
   $('showManyBtn').disabled = state.coil;   // „viele e⁻“ nur bei der Leiterschleife (Kette von Ende zu Ende)
   $('explainBtn').textContent = state.explain ? 'Zurück zum Modell' : 'Erklärung: Elektronen in der Schleife';
   $('explainBtn').classList.toggle('active', state.explain);
+  // „Erklärung: Kommutator“: nur im Modell zu wählen (im Erklärmodus führt „Zurück zum Modell“ zurück); dort der Schalter
+  // für die Pole an den Enden des Stromkreises statt des Knopfs zum An- und Abbauen
+  $('explainKommBtn').hidden = state.explain;
+  $('explainKommBtn').disabled = tausch;
+  for (const element of document.querySelectorAll('.nur-kommutatormodus')) element.hidden = !(state.explain && state.explainKomm);
+  for (const element of document.querySelectorAll('.ohne-kommutatormodus')) element.hidden = state.explain && state.explainKomm;
   $('meterSection').hidden = state.explain;
   for (const [id, key] of TOGGLES) $(id).setAttribute('aria-pressed', String(state[key]));
   // 2D-Skizze (skizze.js) und ihre Größe
@@ -168,12 +174,21 @@ export function updateParkStatus() {
 
 // Erklärmodus ein/aus: Messgerät und Kabel weg, dicke durchsichtige Schleife, Größen zu Beginn aus,
 // Kamera näher an die Schleife
-export function setExplain(on) {
+// kommModus: „Erklärung: Kommutator“ – derselbe Erklärmodus mit angebautem Kommutator und einem Stromkreis an den Bürsten
+// (modell.js); beim Zurück zum Modell sitzt wieder auf der Welle, was vorher dort war
+let kommutatorVorher = false;
+export function setExplain(on, kommModus = false) {
   endCrank();
+  if (!on && state.explainKomm) state.kommutator = kommutatorVorher;
   state.explain = on;
   state.paused = false;
   state.sideView = false;
-  if (on) Object.assign(state, { showB: false, showV: false, showF: false, showElectron: false, showTwoElectrons: false, showManyElectrons: false, showRings: false, magnetGlass: false });
+  state.explainKomm = on && kommModus;
+  if (on) Object.assign(state, { showB: false, showV: false, showF: false, showElectron: false, showTwoElectrons: false, showManyElectrons: false, showRings: false, magnetGlass: false, showKlemmenPole: false });
+  if (state.explainKomm) {
+    kommutatorVorher = state.kommutator;
+    Object.assign(state, { kommutator: true, showRings: true });
+  }
   setRingsInstant();
   electrons.shift = 0;
   setMeterVisible(!on);
@@ -241,6 +256,7 @@ export function initUi() {
   });
   $('plotCloseBtn').addEventListener('click', () => { state.showPlot = false; updateUi(); });
   $('explainBtn').addEventListener('click', () => setExplain(!state.explain));
+  $('explainKommBtn').addEventListener('click', () => setExplain(true, true));
   const modelWind = $('modelWindSlider');
   Object.assign(modelWind, { min: 0, max: WIND_MAX, step: 0.5, value: state.wind });
   modelWind.addEventListener('input', () => { state.wind = Number(modelWind.value); updateUi(); });

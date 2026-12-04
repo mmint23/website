@@ -31,6 +31,9 @@ export const state = {
   showTwoElectrons: false,   // zwei Elektronen: je eines in der Mitte von Längsseite A und B (beim Drehen oben/unten)
   showManyElectrons: false,  // viele Elektronen über die ganze Schleife (von Ende zu Ende), mit Atomrümpfen
   showRings: false,          // Erklärmodus: Schleifringe mit Bürsten (zu Beginn offene Enden)
+  explainKomm: false,        // Erklärmodus „Erklärung: Kommutator“: Kommutator angebaut, Bürsten an einem Stromkreis mit
+                             // zwei offenen Enden (Klemmen)
+  showKlemmenPole: false,    // ... „+“ und „−“ an den beiden Enden des Stromkreises zeigen
 };
 
 // Schülermodus (z. B. für eine Lehrprobe): Erklärmodus ohne den Knopf für die Lorentzkraft F_L – die Schüler sollen
