@@ -3,6 +3,7 @@
 // ------------------------------------------------------------------
 import * as THREE from 'three';
 import { renderer, scene, camera, controls, resetView, screenView } from './szene.js';
+import { initLaser } from '../../../gemeinsam/laser/laser.js';
 import './roehre.js';
 import { coils, fieldArrows, fieldMaterial } from './staender.js';
 import { initUi, refresh } from './bedienfeld.js';
@@ -11,6 +12,9 @@ import { initMeasure } from './messen.js';
 import { initFieldView } from './feldansicht.js';
 import { initViews, setView, currentView } from './ansichten.js';
 import { mat } from './materialien.js';
+
+// Laserpointer (gemeinsam/laser/): Knopf im Bedienfeld, Taste L
+initLaser({ renderer, camera, controls });
 
 applyUrlParams();
 initUi();

@@ -55,6 +55,7 @@
         <button id="home" type="button" title="Zurück in die Bildmitte, Bewegungsrichtung 0°">⌂ Startposition</button>
         <button id="clearTrail" type="button">Spur löschen</button>
         <button id="bounce" type="button" aria-pressed="false" title="Am Rand anhalten oder wie an einer Bande abprallen">Abprallen am Rand: AUS</button>
+        <button class="laser-btn live-frei" data-laser type="button" aria-pressed="false" title="Mit Apple Pencil oder Maus markieren (Taste L)">Laserpointer</button>
         <label class="inline">
           Tempo
           <select id="tempo">
@@ -119,5 +120,10 @@
   </main>
 
   <script src="js/app.js"></script>
+  <!-- Laserpointer (gemeinsam/laser/, 2D-Seite ohne Kamera): Knopf in der Knopfreihe, Taste L -->
+  <script type="module">
+    import { initLaser } from '../../gemeinsam/laser/laser.js';
+    initLaser();
+  </script>
 </body>
 </html>

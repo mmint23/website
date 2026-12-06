@@ -5,6 +5,10 @@ import { state } from './state.js';
 import { weiter } from './welt.js';
 import { initAnsicht, zeichnen } from './ansicht.js';
 import { initBedienfeld, anzeigen } from './bedienfeld.js';
+import { initLaser } from '../../../gemeinsam/laser/laser.js';
+
+// Laserpointer (gemeinsam/laser/, 2D-Seite ohne Kamera): Knopf im Bedienfeld, Taste L
+initLaser();
 
 initAnsicht();
 initBedienfeld();

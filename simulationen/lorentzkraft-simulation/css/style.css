@@ -287,3 +287,6 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+
+/* Laserpointer (gemeinsam/laser/): in der Knopfreihe ohne den Abstand nach unten, den laser.css im Bedienfeld setzt */
+.button-row button.laser-btn { margin: 0; }

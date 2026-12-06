@@ -156,6 +156,8 @@
     .knopf--haupt { background: var(--akzent); border-color: var(--akzent); color: #fff; font-weight: 600; }
     @media (prefers-color-scheme: dark) { .knopf--haupt { color: #0b1220; } }
     .knopf[hidden] { display: none; }
+    .knopf.laser-btn { border-color: #c62828; color: #c62828; font-weight: 600; }
+    .knopf.laser-btn[aria-pressed="true"] { background: #c62828; color: #fff; }
 
     .meldung { margin: 1rem 0 0; font-weight: 600; min-height: 1.5em; }
     .meldung.gut { color: var(--richtig); }
@@ -259,6 +261,7 @@
           <button class="knopf" id="mischen" type="button">Neu mischen</button>
           <button class="knopf" id="ablauf" type="button" hidden>Ablauf am Bild zeigen</button>
           <button class="knopf" id="linkBtn" type="button">Link / QR-Code zeigen</button>
+          <button class="knopf laser-btn" data-laser type="button" aria-pressed="false" title="Mit Apple Pencil oder Maus markieren (Taste L)">Laserpointer</button>
         </div>
         <p class="meldung" id="meldung" role="status" aria-live="polite"></p>
         <section class="fazit" id="fazit" hidden>
@@ -271,6 +274,7 @@
 
   <script type="module">
     import { showLink } from '../../gemeinsam/link.js';
+    import { initLaser } from '../../gemeinsam/laser/laser.js';
 
     // Die Schritte in richtiger Reihenfolge; „teile“ = was davon im Bild beim Ablauf hervorgehoben wird
     const SCHRITTE = [
@@ -492,6 +496,7 @@
     $('pruefen').addEventListener('click', pruefen);
     $('mischen').addEventListener('click', () => aufbauen(gemischt()));
     $('linkBtn').addEventListener('click', () => showLink());
+    initLaser();   // Laserpointer (gemeinsam/laser/, ohne Kamera): Knopf unten, Taste L
 
     aufbauen(gemischt());
   </script>
