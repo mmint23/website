@@ -4,6 +4,10 @@
 import { initAnsicht } from './ansicht.js';
 import { initStrahl } from './strahl.js';
 import { initBedienfeld, sichtbarkeit } from './bedienfeld.js';
+import { initLaser } from '../../../gemeinsam/laser/laser.js';
+
+// Laserpointer (gemeinsam/laser/, 2D-Seite ohne Kamera): Knopf im Bedienfeld, Taste L
+initLaser();
 
 initAnsicht(() => sichtbarkeit());
 initStrahl(() => sichtbarkeit());

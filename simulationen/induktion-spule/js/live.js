@@ -5,6 +5,7 @@
 // Diagramme rechnet das zuschauende Gerät aus den (geglätteten) Lagen selbst – so passen sie genau zur Bewegung.
 // ------------------------------------------------------------------
 import { initLive, zuschauen, zustandUebernehmen } from '../../../gemeinsam/live/live.js';
+import { laserDaten, fremdeLaser } from '../../../gemeinsam/laser/laser.js';
 import { state } from './state.js';
 import { bodies, fluxChanged, multimeterRefresh } from './physik.js';
 import { meterLagen, meterLagenSetzen } from './messgeraet.js';
@@ -32,6 +33,7 @@ function lesen() {
     meter: meterLagen(),
     kabel: kabelDaten(),
     view: { position: camera.position.toArray(), target: controls.target.toArray() },
+    laserSpuren: laserDaten(),   // Laserpointer an/aus bleibt auf jedem Gerät für sich
   };
 }
 
@@ -49,6 +51,7 @@ function schreiben(daten) {
   meterLagenSetzen(daten.meter);
   kabelUebernehmen(daten.kabel);
   ansicht = daten.view;
+  fremdeLaser(daten.laserSpuren);
   if (sprung) fluxChanged();
   if (stecker) multimeterRefresh();
   if (JSON.stringify(state) !== vorher) updateUi();
@@ -66,6 +69,7 @@ export function ansichtUebernehmen() {
 function beiWechsel(zuschauen) {
   cancelDrag();
   steckerAbbrechen();
+  fremdeLaser([]);
   if (!zuschauen) ansicht = null;
 }
 

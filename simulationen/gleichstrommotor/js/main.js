@@ -3,6 +3,7 @@
 // ------------------------------------------------------------------
 import * as THREE from 'three';
 import { renderer, scene, camera, controls, setView } from './szene.js';
+import { initLaser } from '../../../gemeinsam/laser/laser.js';
 import { syncApparatus } from './aufbau.js';
 import { updateParts, installedRotor, busy } from './teile.js';
 import { syncSupply } from './netzgeraet.js';
@@ -10,6 +11,9 @@ import { drawSketch } from './schaltskizze.js';
 import { initUi, refresh, updateLive } from './bedienfeld.js';
 import { state } from './state.js';
 import { step } from './physik.js';
+
+// Laserpointer (gemeinsam/laser/): Knopf im Bedienfeld, Taste L
+initLaser({ renderer, camera, controls });
 
 initUi();
 refresh();

@@ -12,8 +12,9 @@
 // liegen, auch wenn Größe und Seitenverhältnis verschieden sind. Spuren auf der großen Tafel gehen stattdessen in
 // Tafeleinheiten mit (ort 'tafel'): Sie liegen auf jedem Gerät an derselben Stelle des Tafelbilds. Das zuschauende
 // Gerät zeichnet sie zusätzlich – Tafelspuren nur bei offener Tafel, Szenenspuren nur bei geschlossener.
+// Auch für 2D-Seiten ohne three.js: Ohne Kamera (initLaser({})) gehen die Spuren als Anteile der Fenstergröße mit.
+// Der Baustein importiert three.js nicht selbst; für 3D nimmt er die Vektorklasse von der Kamera der Simulation.
 // ------------------------------------------------------------------
-import * as THREE from 'three';
 import { stilLaden } from '../stil.js';
 
 const HALTEN = 400;     // ms: so lange bleibt die Spur nach dem Absetzen voll sichtbar …
@@ -33,22 +34,32 @@ const MAX_PUNKTE = 1500;    // so viele Punkte höchstens übertragen (die neues
 
 // ---------------- Bildschirm ↔ Szene (für die Übertragung)
 
-const strahl = new THREE.Raycaster(), ebene = new THREE.Plane(), blick = new THREE.Vector3(), punkt = new THREE.Vector3();
 const runden = v => Math.round(v * 100) / 100;
+const mitKamera = () => Boolean(szene?.camera && szene.renderer);
+// Vektoren in der Klasse der Simulation (THREE.Vector3 – von der Kamera, damit hier kein eigenes three.js nötig ist)
+const vektor = () => new szene.camera.position.constructor();
 
-// Bildschirmpunkt → Punkt auf der Ebene durch den Drehpunkt der Ansicht, senkrecht zur Blickrichtung
+// Bildschirmpunkt → Punkt auf der Ebene durch den Drehpunkt der Ansicht, senkrecht zur Blickrichtung. Ohne Kamera
+// (2D-Seite): Anteile der Fenstergröße
 function zuWelt(x, y) {
+  if (!mitKamera()) return [Math.round(x / innerWidth * 1e4) / 1e4, Math.round(y / innerHeight * 1e4) / 1e4];
   const { renderer, camera, controls } = szene;
   const r = renderer.domElement.getBoundingClientRect();
-  strahl.setFromCamera({ x: (x - r.left) / r.width * 2 - 1, y: 1 - (y - r.top) / r.height * 2 }, camera);
-  camera.getWorldDirection(blick);
-  ebene.setFromNormalAndCoplanarPoint(blick, controls.target);
-  return strahl.ray.intersectPlane(ebene, punkt) ? punkt.toArray().map(runden) : null;
+  camera.updateMatrixWorld();
+  const auge = vektor().setFromMatrixPosition(camera.matrixWorld);
+  const richtung = vektor().set((x - r.left) / r.width * 2 - 1, 1 - (y - r.top) / r.height * 2, 0.5).unproject(camera)
+    .sub(auge).normalize();
+  const blick = camera.getWorldDirection(vektor());
+  const nenner = blick.dot(richtung);
+  if (Math.abs(nenner) < 1e-9) return null;
+  const t = blick.dot(vektor().copy(controls.target).sub(auge)) / nenner;
+  return t > 0 ? auge.addScaledVector(richtung, t).toArray().map(runden) : null;
 }
 
 // Punkt der Szene → Bildschirmpunkt (null, wenn hinter der Kamera)
 function zuBild(p) {
-  punkt.fromArray(p).project(szene.camera);
+  if (!mitKamera()) return { x: p[0] * innerWidth, y: p[1] * innerHeight };
+  const punkt = vektor().fromArray(p).project(szene.camera);
   if (punkt.z > 1) return null;
   const r = szene.renderer.domElement.getBoundingClientRect();
   return { x: r.left + (punkt.x + 1) / 2 * r.width, y: r.top + (1 - punkt.y) / 2 * r.height };
@@ -208,9 +219,9 @@ export function laserKnopf() {
   return knopf;
 }
 
-// optionen: { renderer, camera, controls } der Simulation; tafel: { offen, zu, von } (tafelOffen, zuTafel,
-// vonTafel aus gemeinsam/tafel/), wenn sie eine Tafel hat
-export function initLaser(optionen) {
+// optionen: { renderer, camera, controls } der Simulation (auf 2D-Seiten weglassen: initLaser({})); tafel: { offen, zu,
+// von } (tafelOffen, zuTafel, vonTafel aus gemeinsam/tafel/), wenn sie eine Tafel hat
+export function initLaser(optionen = {}) {
   stilLaden(new URL('./laser.css', import.meta.url));
   szene = { renderer: optionen.renderer, camera: optionen.camera, controls: optionen.controls };
   tafel = optionen.tafel ?? null;
