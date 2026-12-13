@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Elektromotor (Hauptschlussmotor)</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="scene"></div>
+
+  <div class="header">
+    <h1>Elektromotor</h1>
+    <p>Hauptschlussmotor aus dem Bausatz: Stator- und Rotorspule in Reihe</p>
+  </div>
+
+  <!-- Schnittansicht und Drehmoment-Diagramm unten links (über „Anzeigen“ ein- und ausblendbar) -->
+  <div class="views" id="views">
+    <section class="view-box" id="schnittBox" aria-label="Schnittansicht">
+      <div class="view-head">
+        <h2>Schnitt <span>(Blick von S entlang der Achse)</span></h2>
+        <button type="button" class="info-btn" data-info="schnitt" aria-label="Erklärung zur Schnittansicht">i</button>
+        <button type="button" class="close-btn" data-schliessen="schnitt" aria-label="Schnittansicht ausblenden">×</button>
+      </div>
+      <div id="schnitt" class="schnitt"></div>
+    </section>
+    <section class="view-box" id="diagrammBox" aria-label="Drehmoment-Diagramm">
+      <div class="view-head">
+        <h2>Drehmoment <span>über dem Drehwinkel θ</span></h2>
+        <button type="button" class="info-btn" data-info="diagramm" aria-label="Erklärung zum Diagramm">i</button>
+        <button type="button" class="close-btn" data-schliessen="diagramm" aria-label="Diagramm ausblenden">×</button>
+      </div>
+      <canvas id="diagramm"></canvas>
+    </section>
+  </div>
+
+  <div class="hint">
+    <span class="hint-text">Ziehen: Ansicht drehen · zwei Finger: zoomen und verschieben · Teil antippen: Info · Rädchen S drehen: anwerfen</span>
+    <button id="viewStart" type="button">Gesamtansicht</button>
+    <button id="viewAchse" type="button">Blick entlang der Achse</button>
+  </div>
+
+  <!-- Bauanleitung im eigenen Fenster (anleitung.js): Schritte einzeln anklickbar -->
+  <aside class="anleitung" id="anleitung" aria-label="Bauanleitung" hidden>
+    <div class="anleitung-head">
+      <h2>Bauanleitung</h2>
+      <button type="button" class="close-btn" id="anleitungSchliessen" aria-label="Bauanleitung schließen">×</button>
+    </div>
+    <ol class="schritte" id="schrittListe"></ol>
+    <section class="schritt-inhalt" aria-live="polite">
+      <p class="schritt-nummer" id="schrittNummer"></p>
+      <h3 id="schrittTitel"></h3>
+      <div class="teil-chips" id="schrittTeile"></div>
+      <div id="schrittText"></div>
+    </section>
+    <div class="anleitung-knoepfe">
+      <button type="button" id="schrittZurueckBtn">◀ Zurück</button>
+      <button type="button" id="nochmalBtn" title="Schritt noch einmal zeigen">↻ Nochmal</button>
+      <button type="button" id="schrittWeiterBtn" class="weiter">Weiter ▶</button>
+      <button type="button" id="ausprobierenBtn" class="weiter" hidden>Motor ausprobieren</button>
+    </div>
+  </aside>
+
+  <!-- Infokarte zu einem Teil oder einer Erklärung -->
+  <div class="info-card" id="infoKarte" role="dialog" aria-labelledby="infoTitel" hidden>
+    <div class="info-card-head">
+      <span class="info-kennung" id="infoKennung"></span>
+      <h2 id="infoTitel"></h2>
+      <button type="button" class="close-btn" id="infoSchliessen" aria-label="Schließen">×</button>
+    </div>
+    <div id="infoText"></div>
+  </div>
+
+  <aside class="panel" id="panel">
+    <div class="button-row top-row">
+      <button class="laser-btn live-frei" data-laser type="button" aria-pressed="false" title="Mit Apple Pencil oder Maus markieren (Taste L)">Laserpointer</button>
+      <button id="linkBtn" type="button">Link / QR-Code</button>
+    </div>
+    <button id="anleitungBtn" class="anleitung-btn" type="button">Bauanleitung Schritt für Schritt</button>
+    <p class="motion-status" id="status" role="status"></p>
+
+    <dl class="messwerte" aria-label="Messwerte">
+      <div><dt>Drehzahl</dt><dd id="mDrehzahl"></dd></div>
+      <div><dt>Strom</dt><dd id="mStrom"></dd></div>
+      <div><dt>Spannung</dt><dd id="mSpannung"></dd></div>
+      <div><dt>Winkel θ</dt><dd id="mWinkel"></dd></div>
+      <div class="breit"><dt>Stromwender</dt><dd id="mKommutator"></dd></div>
+    </dl>
+
+    <section>
+      <h2>Stromquelle: 4,5-V-Batterie</h2>
+      <button id="powerBtn" class="power" type="button" aria-pressed="false">Strom einschalten</button>
+      <button id="polBtn" type="button">Batterie umdrehen (umpolen)</button>
+      <p class="status" id="polStatus"></p>
+    </section>
+
+    <section>
+      <h2>Ablauf</h2>
+      <div class="segmented klein" role="group" aria-label="Zeitlupe" id="zeitlupe"></div>
+      <div class="button-row" id="schrittBox">
+        <button id="schrittZurueck" type="button">◀ Schritt</button>
+        <button id="schrittVor" type="button">Schritt ▶</button>
+      </div>
+      <div class="button-row">
+        <button id="anwerfenBtn" type="button">Anwerfen</button>
+        <button id="totpunktBtn" type="button">In den Totpunkt</button>
+      </div>
+      <button id="resetBtn" type="button">Zurücksetzen</button>
+    </section>
+
+    <section>
+      <h2>Anzeigen</h2>
+      <div class="toggle-row"><button type="button" class="state" data-anzeige="strom">Stromfluss</button><button type="button" class="info-btn" data-info="strom" aria-label="Erklärung zum Stromfluss">i</button></div>
+      <div class="segmented klein" role="group" aria-label="Stromrichtung" id="stromArt">
+        <button type="button" data-stromart="technisch">technisch (+ → −)</button>
+        <button type="button" data-stromart="elektronen">Elektronen</button>
+      </div>
+      <div class="toggle-row"><button type="button" class="state" data-anzeige="stator">Statorfeld</button><button type="button" class="info-btn" data-info="stator" aria-label="Erklärung zum Statorfeld">i</button></div>
+      <div class="toggle-row"><button type="button" class="state" data-anzeige="rotor">Rotorfeld</button><button type="button" class="info-btn" data-info="rotor" aria-label="Erklärung zum Rotorfeld">i</button></div>
+      <div class="toggle-row"><button type="button" class="state" data-anzeige="kraefte">Kräfte und Drehmoment</button><button type="button" class="info-btn" data-info="kraefte" aria-label="Erklärung zu den Kräften">i</button></div>
+      <div class="toggle-row"><button type="button" class="state" id="detailBtn">Stromwender von nahem</button><button type="button" class="info-btn" data-erklaerung="stromwender" aria-label="Erklärung zum Stromwender">i</button></div>
+      <div class="toggle-row"><button type="button" class="state" data-anzeige="transparent">Polschuhe durchsichtig</button></div>
+      <div class="toggle-row"><button type="button" class="state" data-anzeige="labels">Beschriftung A–T</button></div>
+      <div class="toggle-row"><button type="button" class="state" data-anzeige="schnitt">Schnittansicht</button><button type="button" class="info-btn" data-info="schnitt" aria-label="Erklärung zur Schnittansicht">i</button></div>
+      <div class="toggle-row"><button type="button" class="state" data-anzeige="diagramm">Drehmoment-Diagramm</button><button type="button" class="info-btn" data-info="diagramm" aria-label="Erklärung zum Diagramm">i</button></div>
+    </section>
+
+    <section>
+      <h2>Justieren <button type="button" class="info-btn" data-info="justieren" aria-label="Erklärung zum Justieren">i</button></h2>
+      <p class="row-label">Stromwender auf der Achse <output id="phiOut"></output></p>
+      <div class="button-row">
+        <button type="button" data-phi="-15">−15°</button>
+        <button type="button" data-phi="15">+15°</button>
+        <button type="button" data-phi="0">richtig</button>
+      </div>
+      <div class="slider">
+        <label class="row" for="pSlider"><span>Anpressdruck der Schleifkontakte</span> <output id="pOut"></output></label>
+        <input id="pSlider" type="range" min="0" max="1" step="0.05" />
+      </div>
+    </section>
+
+    <section>
+      <h2>Erklärungen</h2>
+      <button type="button" data-erklaerung="hauptschluss">Was ist ein Hauptschlussmotor?</button>
+      <button type="button" data-erklaerung="stromwender">Wozu der Stromwender?</button>
+      <button type="button" data-erklaerung="totpunkt">Was ist der Totpunkt?</button>
+      <button type="button" data-erklaerung="wechselstrom">Warum auch mit Wechselstrom?</button>
+      <button type="button" data-erklaerung="gegenspannung">Warum sinkt der Strom?</button>
+      <button type="button" data-erklaerung="vereinfacht">Was ist vereinfacht?</button>
+    </section>
+  </aside>
+
+  <div class="fps" id="fps" hidden></div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

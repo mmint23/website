@@ -1,0 +1,267 @@
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #e8edf2;
+  color: #1d2733;
+  -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;           /* kein Doppeltipp-Zoom der Seite */
+}
+#scene { position: fixed; inset: 0; right: calc(352px + env(safe-area-inset-right)); }
+#scene canvas { display: block; touch-action: none; }
+
+/* Beschriftungen A–T (CSS2DRenderer) */
+.labels { position: absolute; inset: 0; pointer-events: none; }
+.teil-label {
+  pointer-events: auto;
+  min-width: 26px; height: 26px; padding: 0 6px;
+  border: 1.5px solid #1d4f91; border-radius: 13px;
+  background: rgba(255, 255, 255, 0.92); color: #1d4f91;
+  font: 700 14px/1 system-ui, sans-serif;
+  cursor: pointer; touch-action: manipulation;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+}
+/* größere Tippfläche als sichtbar (44 pt) */
+.teil-label::after { content: ""; position: absolute; inset: -9px; }
+.teil-label { position: relative; }
+
+.header, .hint, .panel, .view-box, .info-card {
+  position: fixed;
+  background: rgba(255, 255, 255, 0.93);
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+}
+.header { top: calc(16px + env(safe-area-inset-top)); left: calc(16px + env(safe-area-inset-left)); padding: 12px 16px; max-width: calc(100% - 400px); }
+.header h1 { margin: 0; font-size: 1.25rem; }
+.header p { margin: 4px 0 0; font-size: 0.9rem; color: #4a5866; }
+
+.hint {
+  right: calc(368px + env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end;
+  padding: 8px 12px;
+  font-size: 0.85rem; color: #4a5866;
+  max-width: calc(100% - 760px);
+}
+.hint button, .view-head button, .info-card button, .panel button {
+  font: inherit;
+  border: 1px solid #9aa7b4;
+  border-radius: 8px;
+  background: #fff;
+  color: #1d2733;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.hint button { padding: 10px 12px; min-height: 44px; }
+
+/* Schnittansicht und Diagramm unten links */
+.views {
+  position: fixed;
+  left: calc(16px + env(safe-area-inset-left));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 10px;
+  width: 300px;
+  pointer-events: none;
+}
+.view-box { position: static; padding: 8px 10px 10px; pointer-events: auto; }
+.view-box[hidden] { display: none; }
+.view-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.view-head h2 { flex: 1; margin: 0; font-size: 0.95rem; }
+.view-head h2 span { font-weight: normal; color: #4a5866; font-size: 0.8rem; }
+.schnitt svg { display: block; width: 100%; aspect-ratio: 92 / 88; }
+.schnitt text { font-family: system-ui, sans-serif; }
+#diagramm { display: block; width: 100%; height: 130px; }
+
+.info-btn, .close-btn {
+  flex: none;
+  width: 36px; height: 36px;
+  padding: 0;
+  font-weight: 700 !important;
+  border-radius: 18px !important;
+  position: relative;
+}
+.info-btn { color: #1d4f91 !important; border-color: #1d4f91 !important; font-family: Georgia, serif !important; font-style: italic; }
+.info-btn::after, .close-btn::after { content: ""; position: absolute; inset: -4px; }   /* 44 pt Tippfläche */
+.close-btn { font-size: 1.3rem !important; line-height: 1; }
+
+/* Infokarte */
+.info-card {
+  top: calc(16px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(calc(-50% - 176px));
+  width: min(460px, calc(100vw - 420px));
+  max-height: calc(100% - 140px);
+  overflow-y: auto;
+  padding: 12px 16px 14px;
+  z-index: 20;
+  background: #fff;
+  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.25);
+}
+.info-card[hidden] { display: none; }
+.info-card-head { display: flex; align-items: center; gap: 10px; }
+.info-card-head h2 { flex: 1; margin: 0; font-size: 1.1rem; }
+.info-kennung {
+  flex: none; display: inline-grid; place-items: center;
+  width: 34px; height: 34px; border-radius: 17px;
+  background: #1d4f91; color: #fff; font-weight: 700; font-size: 1.1rem;
+}
+.info-kennung[hidden] { display: none; }
+.info-card p { margin: 10px 0 0; font-size: 0.95rem; line-height: 1.45; }
+
+/* Bauanleitung (eigenes Fenster links) */
+.anleitung {
+  position: fixed;
+  top: calc(16px + env(safe-area-inset-top));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: calc(16px + env(safe-area-inset-left));
+  width: 340px;
+  display: flex; flex-direction: column;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.18);
+  z-index: 10;
+  overflow: hidden;
+}
+.anleitung[hidden] { display: none; }
+body.anleitung-offen .header, body.anleitung-offen .views, body.anleitung-offen .hint { display: none; }
+.anleitung button {
+  font: inherit; color: #1d2733;
+  border: 1px solid #9aa7b4; border-radius: 8px; background: #fff;
+  cursor: pointer; touch-action: manipulation; min-height: 44px;
+}
+.anleitung button:disabled { opacity: 0.4; cursor: default; }
+.anleitung-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px 6px 16px; }
+.anleitung-head h2 { flex: 1; margin: 0; font-size: 1.15rem; }
+.schritte {
+  list-style: none; margin: 0; padding: 0 12px 8px;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+  border-bottom: 1px solid #d5dce3;
+}
+.schritte button {
+  width: 100%; display: flex; align-items: center; gap: 8px;
+  padding: 4px 8px; text-align: left; font-size: 0.88rem;
+}
+.schritte .nr {
+  flex: none; display: inline-grid; place-items: center;
+  width: 26px; height: 26px; border-radius: 13px;
+  background: #e3e9ef; font-weight: 700; font-size: 0.85rem;
+}
+.schritte button.erledigt .nr { background: #2e7d32; color: #fff; }
+.schritte button.aktiv { background: #1d4f91; border-color: #1d4f91; color: #fff; }
+.schritte button.aktiv .nr { background: #fff; color: #1d4f91; }
+.schritt-inhalt { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 10px 16px; }
+.schritt-nummer { margin: 0; font-size: 0.8rem; font-weight: 600; color: #4a5866; text-transform: uppercase; letter-spacing: 0.04em; }
+.schritt-inhalt h3 { margin: 2px 0 8px; font-size: 1.1rem; }
+.schritt-inhalt p { margin: 8px 0 0; font-size: 0.95rem; line-height: 1.45; }
+.schritt-inhalt p { cursor: pointer; border-left: 4px solid transparent; padding: 4px 8px; margin-left: -12px; border-radius: 0 6px 6px 0; }
+.schritt-inhalt p.aktiv { border-left-color: #1d4f91; background: #eaf1fa; }
+.schritt-inhalt p.wichtig { padding: 6px 10px; border-radius: 8px; background: #fff3e0; color: #8a4b00; }
+.teil-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.anleitung .teil-chip { min-height: 36px; padding: 4px 10px; border-radius: 18px; font-size: 0.85rem; border-color: #1d4f91; color: #1d4f91; }
+.anleitung .teil-chip b { margin-right: 2px; }
+.anleitung-knoepfe { display: flex; gap: 6px; padding: 10px 12px 12px; border-top: 1px solid #d5dce3; }
+.anleitung-knoepfe button { flex: 1; padding: 6px 8px; }
+.anleitung-knoepfe button[hidden] { display: none; }
+.anleitung-knoepfe .weiter { background: #1d4f91; border-color: #1d4f91; color: #fff; font-weight: 600; }
+.panel button.anleitung-btn { margin-top: 10px; font-weight: 600; border-color: #1d4f91; color: #1d4f91; }
+
+/* Bedienfeld rechts */
+.panel {
+  top: calc(16px + env(safe-area-inset-top));
+  right: calc(16px + env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  width: 320px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 16px;
+}
+.panel section { margin-top: 14px; padding-top: 12px; border-top: 1px solid #d5dce3; }
+.panel h2 { display: flex; align-items: center; justify-content: space-between; margin: 0 0 6px; font-size: 1rem; }
+.panel h2 .info-btn { width: 32px; height: 32px; margin: 0; }
+.panel button { display: block; width: 100%; margin-top: 8px; padding: 9px 10px; min-height: 44px; font-size: 0.95rem; }
+.panel button:hover { background: #f0f4f8; }
+.panel button:disabled { opacity: 0.45; cursor: default; }
+.panel button.power { font-weight: 600; border-color: #2e7d32; color: #2e7d32; }
+.panel button.power.on { background: #2e7d32; color: #fff; }
+.panel button.state[aria-pressed="true"] { background: #1d4f91; border-color: #1d4f91; color: #fff; }
+.button-row { display: flex; gap: 8px; }
+.panel .button-row button { margin-top: 8px; }
+.top-row button { margin-top: 0 !important; }
+.toggle-row { display: flex; gap: 8px; align-items: center; }
+.toggle-row .state { flex: 1; }
+.toggle-row .info-btn { width: 40px; height: 40px; margin-top: 8px; }
+.segmented { display: flex; gap: 6px; margin-top: 8px; }
+.panel .segmented button { flex: 1; margin-top: 0; padding-left: 3px; padding-right: 3px; }
+.panel .segmented button.active { background: #1d4f91; border-color: #1d4f91; color: #fff; }
+.segmented.klein button { font-size: 0.85rem; }
+.panel [hidden] { display: none !important; }
+.motion-status {
+  margin: 12px 0 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #e3f4ea; color: #1b5e20;
+  font-size: 0.9rem;
+  min-height: 3.2em;
+}
+.motion-status.warn { background: #fff3e0; color: #8a4b00; }
+.motion-status.aus { background: #eef1f4; color: #33404d; }
+.messwerte {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px;
+  margin: 10px 0 0;
+}
+.messwerte div { background: #f3f6f9; border-radius: 8px; padding: 5px 8px; }
+.messwerte .breit { grid-column: 1 / -1; }
+.messwerte dt { font-size: 0.75rem; color: #4a5866; }
+.messwerte dd { margin: 1px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.slider { display: block; margin-top: 12px; font-size: 0.95rem; }
+.slider .row, .row-label { display: flex; justify-content: space-between; gap: 8px; }
+.row-label { margin: 6px 0 0; font-size: 0.95rem; }
+.slider output, .row-label output { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.slider input[type="range"] { width: 100%; height: 36px; margin: 4px 0 0; accent-color: #1d4f91; }
+.stepper { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+.panel .stepper button { flex: none; width: 44px; height: 44px; margin: 0; padding: 0; font-size: 1.3rem; line-height: 1; }
+.stepper input[type="range"] { flex: 1; min-width: 0; margin: 0; }
+.status { margin: 6px 0 0; font-size: 0.85rem; color: #4a5866; }
+
+.fps { position: fixed; left: 50%; top: 8px; padding: 2px 8px; background: #000a; color: #0f0; font: 12px monospace; border-radius: 4px; z-index: 50; }
+
+/* Schmaleres Querformat (z. B. iPad mini, kleine Laptops): Ansichten kleiner */
+@media (max-width: 1100px) and (orientation: landscape) {
+  .views { width: 240px; }
+  .hint-text { display: none; }
+  .hint { max-width: calc(100% - 640px); }
+}
+
+/* Hochformat (Tablet, Handy): Bedienfeld unten, Szene oben */
+@media (orientation: portrait), (max-width: 700px) {
+  #scene { right: 0; bottom: 42%; }
+  .panel {
+    top: auto; bottom: 0; left: 0; right: 0; width: auto; height: 42%;
+    border-radius: 14px 14px 0 0;
+    padding-bottom: calc(14px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 4px 20px;
+    align-content: start;
+  }
+  .panel > .top-row, .panel > .motion-status, .panel > .messwerte, .panel > .anleitung-btn { grid-column: 1 / -1; }
+  .messwerte { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+  .messwerte .breit { grid-column: auto; }
+  .panel section { margin-top: 0; }
+  .header { padding: 8px 12px; max-width: calc(100% - 32px); }
+  .header h1 { font-size: 1.1rem; }
+  .header p { display: none; }
+  .views { left: auto; right: 12px; top: 70px; bottom: auto; width: 200px; }
+  #diagramm { height: 90px; }
+  .hint { right: 12px; left: auto; bottom: calc(42% + 12px); max-width: none; }
+  .hint-text { display: none; }
+  .info-card { transform: translateX(-50%); width: calc(100vw - 32px); }
+  /* Bauanleitung oben über der Szene, Schritte als Zeile mit Nummern */
+  .anleitung { left: 8px; right: 8px; top: 8px; bottom: auto; width: auto; max-height: calc(58% - 70px); }
+  .schritte { grid-template-columns: repeat(6, 1fr); }
+  .schritte button { justify-content: center; padding: 4px 0; }
+  .schritte .kurz { display: none; }
+  .hint { display: none; }
+}
