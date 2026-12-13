@@ -453,7 +453,8 @@ export function initAnleitung(wechsel) {
     li.appendChild(b);
     liste.appendChild(li);
   });
-  $('anleitungBtn').addEventListener('click', anleitungOeffnen);
+  // derselbe Knopf im Bedienfeld öffnet die Anleitung bzw. führt zum fertigen Motor zurück (Beschriftung: bedienfeld.js)
+  $('anleitungBtn').addEventListener('click', () => (state.anleitung.offen ? anleitungSchliessen() : anleitungOeffnen()));
   $('anleitungSchliessen').addEventListener('click', anleitungSchliessen);
   $('schrittZurueckBtn').addEventListener('click', () => schrittZeigen(state.anleitung.schritt - 1));
   $('schrittWeiterBtn').addEventListener('click', () => schrittZeigen(state.anleitung.schritt + 1));
