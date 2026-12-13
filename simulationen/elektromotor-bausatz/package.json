@@ -1,0 +1,9 @@
+{
+  "name": "elektromotor-bausatz",
+  "private": true,
+  "description": "3D-Simulation: Lehr-Elektromotor (Hauptschlussmotor) zum Zusammenbauen, mit Stromfluss, Magnetfeldern, Drehmoment und Stromwender",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}
