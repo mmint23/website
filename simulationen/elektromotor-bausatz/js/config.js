@@ -63,16 +63,17 @@ export const COLORS = {
   wire: 0x2f9a3e,              // grün isolierter (lackierter) Kupferdraht wie im Bausatz – Anschlussdrähte und Wicklungen
 };
 
-// Physik (physik.js). Größen in SI-Einheiten. Kalibriert so, dass der Motor bei 4,5 V in 1–2 s auf etwa
-// 2500 U/min kommt, mit einem Anlaufstrom von 2,5 A und deutlich weniger Strom im Leerlauf.
+// Physik (physik.js). Größen in SI-Einheiten. Kalibriert so, dass der Motor bei 4,5 V in unter einer Sekunde auf etwa
+// 2500 U/min kommt (Anlaufstrom 2,5 A, im Leerlauf deutlich weniger) und nach dem Ausschalten in etwa 1 s ausläuft
+// – wie ein kleiner, leichter Lehrmotor. (In der Zeitlupe 1 : 50 dauert das Auslaufen entsprechend etwa 50 s.)
 export const PHYS = {
   U0: 4.5,                    // Standardspannung in V
   R: 1.8,                     // Widerstand von Stator- und Rotorwicklung zusammen in Ω
   kE: 0.021,                  // Gegenspannung = kE · ω · I (Reihenschluss: Feld ∝ I) in Ω·s
   kT: 0.004,                  // Drehmoment = kT · I² · sin θ · c in N·m/A²
-  J: 1.2e-5,                   // Trägheitsmoment Rotor + Achse + Rädchen in kg·m²
-  b: 1.0e-6,                  // geschwindigkeitsabhängige Reibung (Luft, Lager) in N·m·s
-  Tc0: 1.5e-4,                // Lagerreibung (Haft-/Gleitreibung) in N·m
+  J: 2e-6,                    // Trägheitsmoment Rotor + Achse + Rädchen in kg·m²
+  b: 1.2e-6,                  // geschwindigkeitsabhängige Reibung (Luft, Lager) in N·m·s
+  Tc0: 3e-4,                  // Lagerreibung (Haft-/Gleitreibung) in N·m
   kP: 0.03,                   // Reibung der Schleifkontakte: kP · p⁶ (bei p = 1 bleibt der Motor stehen)
   pMin: 0.15,                 // darunter berühren die Schleifkontakte die Stifte nicht mehr
   pStd: 0.4,                  // Anpressdruck nach dem Justieren

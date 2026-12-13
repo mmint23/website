@@ -26,6 +26,9 @@ export function refresh() {
   power.textContent = q.an ? 'Strom ausschalten' : 'Strom einschalten';
   power.setAttribute('aria-pressed', String(q.an));
   power.disabled = state.anleitung.offen;   // erst fertig aufbauen
+  const anleitung = $('anleitungBtn');
+  anleitung.textContent = state.anleitung.offen ? 'Zurück zum fertigen Motor' : 'Bauanleitung Schritt für Schritt';
+  anleitung.setAttribute('aria-pressed', String(state.anleitung.offen));
   $('polStatus').textContent = `Pluspol (kurzer Streifen) an Draht ${q.polung > 0 ? 'T' : 'C'}, Minuspol (langer Streifen) an Draht ${q.polung > 0 ? 'C' : 'T'}`;
   quelleZeichnen(q);
 

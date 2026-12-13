@@ -55,7 +55,8 @@ J · dω/dt = T_el − b·ω − Haft-/Gleitreibung (Lager + kP · p⁶ + Schmut
 
 Weil I quadratisch eingeht, ändern Umpolen und Wechselspannung die Drehrichtung nicht. Gerechnet wird mit festen
 Schritten von 1/5000 s Simulationszeit. Parameter in `js/config.js`, kalibriert auf: Anlaufstrom 2,5 A, etwa
-2000 U/min nach 1 s und 2500 U/min nach 2 s, Leerlaufstrom gut 0,5 A.
+2600 U/min nach weniger als 1 s, Leerlaufstrom knapp 0,5 A, Auslaufen nach dem Ausschalten in etwa 1 s (Zeitlupe 1 : 50:
+etwa 50 s).
 
 Draht wie im Bausatz grün isoliert (Anschlussdrähte und Wicklungen), nur die abgeschabten Enden sind blank. Die
 Rotorwicklung ist ein durchgehender Draht: von H am äußeren Ende der einen Seite nach innen, schräg vor dem Kern über

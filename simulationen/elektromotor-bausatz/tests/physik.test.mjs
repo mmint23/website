@@ -130,3 +130,11 @@ test('Schleifkontakte: Ein Stift erreicht die Feder genau dann, wenn der Stromwe
   // zu wenig Anpressdruck: Feder steht weiter außen, als ein Stift reicht
   assert.ok(kontaktInnen(deg(90), 0, 0.05, r, pinR) > r + pinR);
 });
+
+test('Nach dem Ausschalten läuft der Motor in etwa einer Sekunde aus', () => {
+  const sim = { theta: deg(60), omega: 0, t: 0 };
+  for (let i = 0; i < 40; i++) simuliere(sim, DC(), MONTAGE(), 0.05);
+  let t = 0;
+  while (sim.omega > 0 && t < 10) { simuliere(sim, { an: false }, MONTAGE(), 0.05); t += 0.05; }
+  assert.ok(t <= 1.5, `Auslauf ${t.toFixed(2)} s`);
+});
