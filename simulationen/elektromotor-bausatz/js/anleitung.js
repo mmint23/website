@@ -9,6 +9,7 @@
 // Motor wieder fertig aufgebaut. Während die Anleitung offen ist, bleibt der Strom aus.
 // ------------------------------------------------------------------
 import * as THREE from 'three';
+import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { GEO } from './config.js';
 import { state, sim } from './state.js';
 import { mat } from './materialien.js';
@@ -18,7 +19,7 @@ import {
   stifteBiegen,
 } from './modell.js';
 import { setView, setBildVersatz } from './szene.js';
-import { ANLEITUNG, TEILE } from './texte.js';
+import { ANLEITUNG, TEILE, DRAHT_HINWEISE as HW, DRAHT_BESCHRIFTUNG as BS } from './texte.js';
 import { zeigeTeil } from './beschriftung.js';
 
 const $ = id => document.getElementById(id);
@@ -42,7 +43,21 @@ function drahtRing(x, z) {
   motor.add(ring);
   return ring;
 }
-const ringe = [drahtRing(42, 126), drahtRing(-74, 126)];
+const ringe = [drahtRing(30, 128), drahtRing(-44, 128)];
+
+// Beschriftung der Drahtstücke auf dem Tisch (welches Stück wofür); verschwindet mit dem Stück
+function drahtLabel(parent, x, y, z) {
+  const el = document.createElement('div');
+  el.className = 'draht-label';
+  const obj = new CSS2DObject(el);
+  obj.position.set(x, y, z);
+  parent.add(obj);
+  return el;
+}
+// (die Ringe liegen flach: lokal +y ist vorne, −z oben) – Beschriftung am vorderen Rand
+const ringLabel = [drahtLabel(ringe[0], 0, 24, -3), drahtLabel(ringe[1], 0, 24, -3)];
+const stueckLabel = drahtLabel(loseDraehte.Tb, -15, GEO.tableY + 5, 166);
+stueckLabel.textContent = BS.stueckT;
 
 // Zuführdraht beim Wickeln: vom Drahtring zu der Stelle, an der gerade gewickelt wird (zeigt: ein durchgehender Draht)
 const zufuehrung = new THREE.Mesh(new THREE.BufferGeometry(), mat.coil);
@@ -133,9 +148,12 @@ const ABLAUF = [
   [[A('', 'kamera', 0, 0, { ansicht: 'start' })], []],
   // 1. Stator (Wickeln auf der Werkbank, dann auf die Grundplatte)
   [
-    [A('ring1', 'erscheinen'), A('ring2', 'schieben', 0.9, 1.3, { von: v(116, 0, 0) })],
-    [A('Tb', 'schieben', 0, 1.2, { von: v(130, 0, 50) })],
-    [A('A', 'erscheinen', 0), A('wicklungA', 'wickeln', 0.6, 2.4, { fest: -SS.halfZ }), A('ring1', 'schrumpfen', 0.6, 2.4),
+    [A('ring1', 'erscheinen'), A('ring2', 'schieben', 0.9, 1.3, { von: v(74, 0, 0) }),
+      A('', 'hinweis', 1.2, 6.5, { text: HW.teilen })],
+    // 10 cm von Hälfte 1 abschneiden: der Ring wird sichtbar kleiner (kürzer als Hälfte 2)
+    [A('ring1', 'kuerzen', 0, 1.2), A('Tb', 'schieben', 0, 1.2, { von: v(130, 0, 50) }),
+      A('', 'hinweis', 0.4, 6.5, { text: HW.abschneiden })],
+    [A('', 'hinweis', 0, 4.5, { text: HW.stator }), A('A', 'erscheinen', 0), A('wicklungA', 'wickeln', 0.6, 2.4, { fest: -SS.halfZ }), A('ring1', 'schrumpfen', 0.6, 2.4),
       A('', 'zufuehren', 0.6, 2.4, { ring: 0, ziel: 'stator' }),
       A('Blose', 'erscheinen', 3), A('Close', 'erscheinen', 3)],
     [A('Blose', 'blank', 0.2), A('Close', 'blank', 1.2)],
@@ -149,7 +167,7 @@ const ABLAUF = [
     [A('G', 'schieben', 0, 1, { von: v(-120, 0, 0) }), A('kernOben', 'schieben', 1.1, 0.8, { von: v(0, 30, 0) }),
       A('kernUnten', 'schieben', 1.7, 0.8, { von: v(0, -30, 0) })],
     // ein Draht: erst die Seite bei +u (von außen nach innen), dann über die Achse, dann die Seite bei −u
-    [A('', 'zufuehren', 0, 5, { ring: 1, ziel: 'rotor' }), A('ring2', 'schrumpfen', 0, 5),
+    [A('', 'hinweis', 0, 4.5, { text: HW.rotor }), A('', 'zufuehren', 0, 5, { ring: 1, ziel: 'rotor' }), A('ring2', 'schrumpfen', 0, 5),
       A('paket1', 'wickeln', 0, 2, { fest: R.coilTo }), A('uebergang', 'erscheinen', 2.5), A('uebergang', 'hervorheben', 2.5, 2.5),
       A('paket2', 'wickeln', 3, 2, { fest: -R.coilFrom })],
     [A('Hlose', 'erscheinen'), A('Ilose', 'erscheinen'), A('Hlose', 'blank', 0.6), A('Ilose', 'blank', 1.4)],
@@ -173,7 +191,7 @@ const ABLAUF = [
   [
     [A('M', 'fallen', 0, 0.8), A('Blose', 'verschwinden', 1), A('B', 'erscheinen', 1)],
     [A('O', 'fallen', 0, 0.9), A('O', 'schrauben', 1.1, 0.9)],
-    [A('', 'kamera', 0, 0, { ansicht: 'tisch' }), A('Tb', 'blank', 0.8), A('', 'kamera', 2, 0, { ansicht: 'kontakte' }),
+    [A('', 'kamera', 0, 0, { ansicht: 'tisch' }), A('', 'hinweis', 0, 4.5, { text: HW.drahtT }), A('Tb', 'blank', 0.8), A('', 'kamera', 2, 0, { ansicht: 'kontakte' }),
       A('N', 'fallen', 2.4, 0.8), A('Tb', 'verschwinden', 3.4), A('Tlose', 'erscheinen', 3.4)],
     [A('P', 'fallen', 0, 0.9), A('P', 'schrauben', 1.1, 0.9)],
   ],
@@ -215,6 +233,20 @@ const basis = {};
 const schrauben = new Map();   // Schraube → { position }
 let zeit = 0, zeitVorher = -1, plan = { starts: [0], ende: 0 }, aktiverAbsatz = -1;
 let onWechsel = () => {};
+
+// Erklärtext oben über der Szene: erscheint mit kleinem Ploppen, verschwindet nach seiner Dauer
+let hinweisJetzt = null;
+function zeigeHinweis(text) {
+  if (text === hinweisJetzt) return;
+  hinweisJetzt = text;
+  const el = $('anleitungHinweis');
+  el.hidden = !text;
+  if (!text) return;
+  $('anleitungHinweisText').textContent = text;
+  el.classList.remove('pop');
+  void el.offsetWidth;   // Animation neu starten
+  el.classList.add('pop');
+}
 
 // Hervorheben: Material vorübergehend tauschen, im nächsten Bild zurück
 const leuchten = new THREE.MeshStandardMaterial({ color: 0xffb300, emissive: 0xff8f00, emissiveIntensity: 0.9 });
@@ -279,6 +311,7 @@ export function syncAnleitung(dt) {
         case 'schieben':
         case 'bewegen': obj.position.addScaledVector(a.von, 1 - a.e); break;
         case 'wachsen': obj.scale.multiplyScalar(Math.max(0.02, a.e)); break;
+        case 'kuerzen': obj.scale.multiplyScalar(1 - 0.18 * a.e); break;   // ein Stück abgeschnitten
         case 'wickeln': {
           // linear (gleichmäßiges Wickeln); das Ende bei z = fest bleibt stehen
           const k = Math.max(0.02, Math.min(1, (zeit - a.start) / a.dauer));
@@ -315,6 +348,16 @@ export function syncAnleitung(dt) {
     }
     obj.visible = sichtbar;
   }
+
+  // Beschriftung der Drahthälften: nach dem Abschneiden des 10-cm-Stücks ist Hälfte 1 kürzer als Hälfte 2
+  const gekuerzt = schritt > 1 || anims.some(a => a.art === 'kuerzen' && a.begonnen);
+  ringLabel[0].textContent = gekuerzt ? BS.haelfte1Kurz : BS.haelfte1;
+  ringLabel[1].textContent = gekuerzt ? BS.haelfte2Lang : BS.haelfte2;
+
+  // aufploppender Erklärtext
+  let hinweis = null;
+  for (const a of anims) if (a.art === 'hinweis' && a.begonnen && zeit < a.start + a.dauer) hinweis = a.text;
+  zeigeHinweis(hinweis);
 
   // Animationen ohne eigenes Teil
   zufuehrung.visible = false;
@@ -437,6 +480,7 @@ export function anleitungSchliessen() {
   }
   state.montage.phiErr = 0;
   zufuehrung.visible = false;
+  zeigeHinweis(null);
   stifteBiegen(1, 1);
   $('anleitung').hidden = true;
   document.body.classList.remove('anleitung-offen');

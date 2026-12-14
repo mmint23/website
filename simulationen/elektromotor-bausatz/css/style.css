@@ -167,6 +167,40 @@ body.anleitung-offen .header, body.anleitung-offen .views, body.anleitung-offen 
 .anleitung-knoepfe .weiter { background: #1d4f91; border-color: #1d4f91; color: #fff; font-weight: 600; }
 .panel button.anleitung-btn { margin-top: 10px; font-weight: 600; border-color: #1d4f91; color: #1d4f91; }
 
+/* Aufploppender Erklärtext und Beschriftung der Drahtstücke in der Bauanleitung */
+.anleitung-hinweis {
+  position: fixed;
+  top: calc(16px + env(safe-area-inset-top));
+  left: calc(372px + env(safe-area-inset-left));
+  right: calc(368px + env(safe-area-inset-right));
+  max-width: 440px;
+  margin: 0 auto;
+  padding: 10px 14px 12px;
+  border-radius: 10px;
+  border-left: 5px solid #f9a825;
+  background: #fffde7;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.2);
+  z-index: 15;
+}
+.anleitung-hinweis[hidden] { display: none; }
+.anleitung-hinweis.pop { animation: hinweis-pop 0.45s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@keyframes hinweis-pop {
+  from { transform: scale(0.75); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.hinweis-titel { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #8a6d00; }
+.anleitung-hinweis p { margin: 4px 0 0; font-size: 1rem; line-height: 1.4; }
+.draht-label {
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: rgba(255, 253, 231, 0.95);
+  border: 1.5px solid #f9a825;
+  color: #4a3b00;
+  font: 600 12px/1.25 system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 /* Bedienfeld rechts */
 .panel {
   top: calc(16px + env(safe-area-inset-top));
@@ -258,6 +292,7 @@ body.anleitung-offen .header, body.anleitung-offen .views, body.anleitung-offen 
   .hint { right: 12px; left: auto; bottom: calc(42% + 12px); max-width: none; }
   .hint-text { display: none; }
   .info-card { transform: translateX(-50%); width: calc(100vw - 32px); }
+  .anleitung-hinweis { top: auto; bottom: calc(42% + 12px); left: 12px; right: 12px; }
   /* Bauanleitung oben über der Szene, Schritte als Zeile mit Nummern */
   .anleitung { left: 8px; right: 8px; top: 8px; bottom: auto; width: auto; max-height: calc(58% - 70px); }
   .schritte { grid-template-columns: repeat(6, 1fr); }

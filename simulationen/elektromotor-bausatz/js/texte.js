@@ -166,3 +166,20 @@ export const ANLEITUNG = [
     ],
   },
 ];
+
+// Erklärtexte, die in der Bauanleitung beim passenden Arbeitsschritt aufploppen (anleitung.js), und die Beschriftung
+// der Drahtstücke auf dem Tisch: Welcher Draht wird wofür verwendet?
+export const DRAHT_HINWEISE = {
+  teilen: 'Den Draht halbieren: Aus dem Drahtring werden zwei gleich lange Hälften. Hälfte 1 ist für die Statorspule A (Schritt 1), Hälfte 2 für die Rotorspule F (Schritt 2).',
+  abschneiden: 'Von Hälfte 1 werden ca. 10 cm abgeschnitten und beiseitegelegt – daraus wird später Draht T (Schritt 4). Der Rest von Hälfte 1 ist jetzt kürzer als Hälfte 2.',
+  stator: 'Für die Statorspule A wird der kürzere Rest von Hälfte 1 verwendet.',
+  rotor: 'Für die Rotorspule F wird die längere Drahthälfte verwendet: Hälfte 2.',
+  drahtT: 'Jetzt kommt das beiseitegelegte 10-cm-Stück aus Schritt 1 zum Einsatz: Es wird Draht T.',
+};
+export const DRAHT_BESCHRIFTUNG = {
+  haelfte1: 'Hälfte 1 → Statorspule A',
+  haelfte1Kurz: 'Hälfte 1 (kürzer) → Statorspule A',
+  haelfte2: 'Hälfte 2 → Rotorspule F',
+  haelfte2Lang: 'Hälfte 2 (länger) → Rotorspule F',
+  stueckT: '10 cm → Draht T (Schritt 4)',
+};
