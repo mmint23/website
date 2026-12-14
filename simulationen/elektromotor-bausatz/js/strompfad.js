@@ -13,7 +13,7 @@ import { GEO, COLORS } from './config.js';
 import { ringPunkt } from './hilfen.js';
 import {
   motor, achse, kommGruppe, KURVEN, PROFIL_P, KONTAKT_INDEX, LOETOESE_Z, FAHNE_X, BUCHSE, PIN_ENDE,
-  STATOR_SPULE, ROTOR_SPULE, rotorDraehte,
+  STATOR_SPULE, ROTOR_SPULE, rotorDraehte, SCHLAUFE_ABSTAND,
 } from './modell.js';
 
 const v = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -53,7 +53,8 @@ const rotorWendel = [
   ...wendel(ra, rb, 1.5 * Math.PI, -2.88 * Math.PI, -R.coilFrom - 0.5, -R.coilTo + 0.5, rotorX, 0, 110),
 ];
 // Stifte in Koordinaten des Stromwenders: von der Berührstelle (Mitte) zur Öse
-const stiftPunkte = y => [v(0, y, 0), v(PIN_ENDE - 0.6, y, 0)];
+// (bis in die Öse an der Spitze, dort hängt die Schlaufe des Drahts)
+const stiftPunkte = y => [v(0, y, 0), v(PIN_ENDE, y, 0), v(PIN_ENDE + 1.2, y + Math.sign(y) * SCHLAUFE_ABSTAND / 2, 0), v(PIN_ENDE, y + Math.sign(y) * SCHLAUFE_ABSTAND, 0)];
 const STIFT = { J: stiftPunkte(-GEO.comm.pinOffset), K: stiftPunkte(GEO.comm.pinOffset) };
 
 // Abschnitte zusammensetzen: [Punkte, Bezugsobjekt (null = Motor), rückwärts?]

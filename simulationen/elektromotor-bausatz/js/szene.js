@@ -44,6 +44,8 @@ const VIEWS = {
   werkbank: { position: [-15, 150, 280], target: [2, 0, 118] },
   tisch: { position: [-30, 210, 300], target: [0, 0, 75] },
   rotorNah: { position: [-20, 72, 185], target: [8, 14, 100] },
+  stifteNah: { position: [-78, 50, 142], target: [-60, 17, 100] },        // Kupferstifte neben dem Achsende (Werkbank)
+  stromwenderNah: { position: [-44, 52, 146], target: [-22, 17, 100] },   // Stromwender auf der Werkbank
   kontakte: { position: [-85, 125, 125], target: [-6, 14, 4] },
   endmontage: { position: [-110, 125, 175], target: [8, 26, 0] },
   anschluss: { position: [25, 175, 250], target: [92, 8, 8] },
