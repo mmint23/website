@@ -41,9 +41,9 @@ const VIEWS = {
   stromwender: { position: [-52, 124, 30], target: [-14, 40, 0] },      // Nahansicht Stromwender und Schleifkontakte
   // Bauanleitung
   stator: { position: [-45, 115, 135], target: [18, 18, 0] },
-  werkbank: { position: [-15, 150, 280], target: [2, 0, 118] },
+  werkbank: { position: [-25, 175, 320], target: [-8, 0, 120] },
   tisch: { position: [-30, 210, 300], target: [0, 0, 75] },
-  rotorNah: { position: [-20, 72, 185], target: [8, 14, 100] },
+  rotorNah: { position: [-42, 105, 235], target: [-18, 8, 114] },
   stifteNah: { position: [-78, 50, 142], target: [-60, 17, 100] },        // Kupferstifte neben dem Achsende (Werkbank)
   stromwenderNah: { position: [-44, 52, 146], target: [-22, 17, 100] },   // Stromwender auf der Werkbank
   kontakte: { position: [-85, 125, 125], target: [-6, 14, 4] },
