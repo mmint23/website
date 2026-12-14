@@ -15,6 +15,7 @@ import { mat } from './materialien.js';
 import {
   motor, statorA, statorWicklung, shoes, traeger, achsStab, rotor, rotorKern, rotorPakete, rotorUebergang,
   stromwenderKoerper, pins, rad, stuetzen, kontakte, loetoesen, quelleGruppe, drahtMeshes, loseDraehte, STATOR_SPULE,
+  stifteBiegen,
 } from './modell.js';
 import { setView, setBildVersatz } from './szene.js';
 import { ANLEITUNG, TEILE } from './texte.js';
@@ -100,8 +101,9 @@ const OBJEKTE = {
   Ilose: { obj: () => loseDraehte.I, ab: 2, bis: 3 },
   J: { obj: () => pins.J, ab: 3 },
   K: { obj: () => pins.K, ab: 3 },
-  oeseJ: { obj: () => pins.J.children[1], ab: 3 },
-  oeseK: { obj: () => pins.K.children[1], ab: 3 },
+  // blankes Drahtende als Schlaufe in der Öse – wird mit dem Draht neu erzeugt, darum nur hervorheben (Lage bleibt)
+  schlaufeH: { obj: () => drahtMeshes.H.children[2], ab: 3, nurHervorheben: true },
+  schlaufeI: { obj: () => drahtMeshes.I.children[2], ab: 3, nurHervorheben: true },
   L: { obj: () => stromwenderKoerper, ab: 3 },
   H: { obj: () => drahtMeshes.H, ab: 3 },
   I: { obj: () => drahtMeshes.I, ab: 3 },
@@ -154,13 +156,18 @@ const ABLAUF = [
   ],
   // 3. Stromwender (Stromwender sitzt zunächst verdreht auf der Achse, im letzten Arbeitsschritt wird er ausgerichtet)
   [
-    // die Stifte liegen zunächst neben dem Ende der Achse (Lage: siehe „bewegen“ im nächsten Arbeitsschritt)
-    [A('J', 'erscheinen'), A('K', 'erscheinen'), A('oeseJ', 'wachsen', 0.5, 0.8), A('oeseK', 'wachsen', 0.9, 0.8)],
-    [A('J', 'bewegen', 0, 1.4, { von: v(-38, 0, 0) }), A('K', 'bewegen', 0, 1.4, { von: v(-38, 0, 0) }),
-      A('Hlose', 'verschwinden', 1.4), A('Ilose', 'verschwinden', 1.4), A('H', 'erscheinen', 1.4), A('I', 'erscheinen', 1.4)],
-    [A('L', 'schieben', 0, 1.5, { von: v(-60, 0, 0) })],
-    [A('H', 'hervorheben', 0, 2.2), A('I', 'hervorheben', 0, 2.2)],
-    [A('', 'drehen', 0.3, 1.8, { von: deg(70) })],
+    // die geraden Stifte liegen zunächst neben dem Ende der Achse (Lage: „bewegen“ im nächsten Arbeitsschritt);
+    // nur ihre Spitzen werden zu einer Öse gebogen
+    [A('', 'kamera', 0, 0, { ansicht: 'stifteNah' }), A('J', 'erscheinen'), A('K', 'erscheinen'), A('', 'haken', 0.6, 1.8)],
+    // Stifte zu den Drahtenden; das blanke Ende von H bzw. I wird als Schlaufe durch die Öse gezogen
+    [A('', 'kamera', 0, 0, { ansicht: 'stromwenderNah' }),
+      A('J', 'bewegen', 0, 1.4, { von: v(-38, 0, 0) }), A('K', 'bewegen', 0, 1.4, { von: v(-38, 0, 0) }),
+      A('Hlose', 'verschwinden', 1.5), A('Ilose', 'verschwinden', 1.5), A('H', 'erscheinen', 1.5), A('I', 'erscheinen', 1.5),
+      A('schlaufeH', 'hervorheben', 1.6, 1.8), A('schlaufeI', 'hervorheben', 1.6, 1.8)],
+    // Stromwender über die Stifte schieben, danach die überstehenden Enden umbiegen, damit er hält
+    [A('L', 'schieben', 0, 1.5, { von: v(-60, 0, 0) }), A('', 'enden', 1.9, 1.2)],
+    [A('', 'kamera', 0, 0, { ansicht: 'rotorNah' }), A('H', 'hervorheben', 0, 2.2), A('I', 'hervorheben', 0, 2.2)],
+    [A('', 'kamera', 0, 0, { ansicht: 'stromwenderNah' }), A('', 'drehen', 0.3, 1.8, { von: deg(70) })],
   ],
   // 4. Schleifkontakte
   [
@@ -252,6 +259,12 @@ export function syncAnleitung(dt) {
     const obj = o.obj();
     const b = basis[name];
     const eigene = anims.filter(a => a.name === name);
+    if (o.nurHervorheben) {
+      for (const a of eigene) {
+        if (a.art === 'hervorheben' && a.begonnen && zeit < a.start + a.dauer && Math.floor((zeit - a.start) * 4) % 2 === 0) tausche(obj, leuchten);
+      }
+      continue;
+    }
     obj.position.copy(b.position);
     obj.scale.copy(b.scale);
     if (!eigene.some(a => LAGE.has(a.art)) && o.werkbank && schritt < o.werkbank.bis && schritt >= o.ab) {
@@ -305,7 +318,10 @@ export function syncAnleitung(dt) {
 
   // Animationen ohne eigenes Teil
   zufuehrung.visible = false;
+  let haken = 1, enden = 1;   // Kupferstifte: Spitzen zur Öse gebogen, Enden umgebogen
   for (const a of anims) {
+    if (a.art === 'haken') haken = a.e;
+    if (a.art === 'enden') enden = a.e;
     if (a.art === 'zufuehren' && a.begonnen && zeit < a.start + a.dauer) {
       zufuehren(ringe[a.ring], a.ziel, (zeit - a.start) / a.dauer);
     }
@@ -313,6 +329,8 @@ export function syncAnleitung(dt) {
     if (a.art === 'rotordrehen') sim.theta = Math.PI / 2 + 2 * Math.PI * a.e;
     if (a.art === 'kamera' && a.start <= zeit && a.start > zeitVorher) setView(a.ansicht);
   }
+
+  stifteBiegen(haken, enden);
 
   // gerade gezeigten Absatz hervorheben
   let aktiv = 0;
@@ -411,6 +429,7 @@ export function anleitungSchliessen() {
     s.rotation.y = 0;
   }
   for (const [name, o] of Object.entries(OBJEKTE)) {
+    if (o.nurHervorheben) continue;
     const obj = o.obj();
     obj.position.copy(basis[name].position);
     obj.scale.copy(basis[name].scale);
@@ -418,6 +437,7 @@ export function anleitungSchliessen() {
   }
   state.montage.phiErr = 0;
   zufuehrung.visible = false;
+  stifteBiegen(1, 1);
   $('anleitung').hidden = true;
   document.body.classList.remove('anleitung-offen');
   setBildVersatz(0);

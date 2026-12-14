@@ -112,7 +112,7 @@ export const ANLEITUNG = [
   {
     kurz: 'Vorbereitung', titel: 'Vorbereitung', ansicht: 'start', teile: [],
     absaetze: [
-      'Sie benötigen zusätzlich folgende Materialien: Stromquelle (ca. 3–5 Volt Gleich- oder Wechselspannung, z. B. 4,5-V-Batterie), Schere (auch zum Abisolieren des Drahtes), Kreuzschlitz-Schraubendreher, kleine Zange (Flachzange oder Rundzange), Nähmaschinenöl, eventuell feinkörniges Schleifpapier und Lötzeug.',
+      'Sie benötigen zusätzlich folgende Materialien: Stromquelle (ca. 3–5 Volt Gleich- oder Wechselspannung, z. B. 4,5-V-Batterie), Schere, feinkörniges Schmirgelpapier (beides auch zum Abisolieren des Drahtes), Kreuzschlitz-Schraubendreher, kleine Zange (Flachzange oder Rundzange), Nähmaschinenöl, eventuell Lötzeug.',
       'Der Motor wird auf die Grundplatte (Deckel der Schachtel) montiert. Dort sind die Positionen der einzelnen Teile bereits abgebildet. Achten Sie darauf, keine Kleinteile zu verlieren, am besten lassen Sie die nicht benötigten Teile in der Schachtel liegen!',
     ],
   },
@@ -122,7 +122,7 @@ export const ANLEITUNG = [
       'Wickeln Sie den Draht vorsichtig ab, so dass er sich nicht verheddert. (Tipp: Nehmen Sie eine Stuhllehne zu Hilfe!) Teilen Sie ihn in zwei gleich lange Stücke.',
       'Schneiden Sie von einer Hälfte des Drahtes ein ca. 10 cm langes Stück ab und legen Sie es beiseite.',
       'Wickeln Sie den Rest der Drahthälfte gleichmäßig und straff auf den Kern der Statorspule A. Lassen Sie dabei ein Drahtende B ca. 5 cm, das andere Drahtende C ca. 10 cm überstehen.',
-      'Schaben Sie von den Drahtenden B und C mit der Schere ca. 2 cm der Isolierung ab, bis der Kupferdraht völlig blank ist.',
+      'Schaben Sie von den Drahtenden B und C mit Schmirgelpapier oder der Schere ca. 2 cm der Isolierung ab, bis der Kupferdraht völlig blank ist.',
       'Legen Sie den Kern des Stators A auf die Grundplatte (Position A), stellen Sie die Polschuhe des Stators D und E darauf und befestigen Sie den Stator mit Schrauben auf der Grundplatte.',
     ],
   },
@@ -131,7 +131,7 @@ export const ANLEITUNG = [
     absaetze: [
       'Legen Sie die beiden Hälften des Kerns der Rotorspule F über die Drehachse G.',
       'Umwickeln Sie ihn gleichmäßig und straff mit der anderen Hälfte des Drahtes. Achten Sie dabei darauf, dass der Draht über beide Seiten des Kerns annähernd gleich verteilt wird, und dass Sie bei einem Seitenwechsel unbedingt die Richtung der Wicklung beibehalten!',
-      'Die Drahtenden H und I sollen ca. 3 cm überstehen. Schaben Sie mit der Schere jeweils ca. 1 cm der Drahtenden blank.',
+      'Die Drahtenden H und I sollen ca. 3 cm überstehen. Schaben Sie mit Schmirgelpapier oder der Schere jeweils ca. 1 cm der Drahtenden blank.',
     ],
   },
   {
@@ -149,7 +149,7 @@ export const ANLEITUNG = [
     absaetze: [
       'Verbinden Sie das kürzere Ende B des Drahtes der Statorspule elektrisch leitend mit der Fahne der Lötöse M (eventuell löten!).',
       'Befestigen Sie den Schleifkontakt O und die Lötöse M mit einer Schraube an der Grundplatte. (Ob der Schleifkontakt oder die Lötöse oben zu liegen kommt, ist nicht von Bedeutung.)',
-      'Schaben Sie die Enden des beiseitegelegten Drahtstücks T mit der Schere ca. 2 cm blank und verbinden Sie den Draht leitend mit der Fahne der anderen Lötöse N.',
+      'Schaben Sie die Enden des beiseitegelegten Drahtstücks T mit Schmirgelpapier oder der Schere ca. 2 cm blank und verbinden Sie den Draht leitend mit der Fahne der anderen Lötöse N.',
       'Schrauben Sie den Schleifkontakt P und die Lötöse N auf die Grundplatte.',
     ],
   },

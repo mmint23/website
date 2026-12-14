@@ -12,7 +12,7 @@ Zielgerät: iPad im Querformat (Safari), Bedienung mit dem Finger. Desktop-Brows
 - **Bauanleitung** (Knopf oben im Bedienfeld): eigenes Fenster, gegliedert wie die Papier-Anleitung des Bausatzes
   (Vorbereitung, 1. Stator, 2. Rotor, 3. Stromwender, 4. Schleifkontakte, 5. Endmontage), mit deren Wortlaut (leicht
   gekürzt; in Schritt 5 heißt es richtig „Stiften J und K“ statt „H und I“; abisoliert wird – wie im Unterricht
-  empfohlen – mit der Schere statt mit Messer oder Schleifpapier). Jeder Schritt ist einzeln anklickbar.
+  empfohlen – mit Schmirgelpapier oder der Schere statt mit dem Messer). Jeder Schritt ist einzeln anklickbar.
   Jeder Absatz ist ein Arbeitsschritt mit eigener Animation; die Absätze laufen nacheinander ab, der gezeigte ist
   hervorgehoben, Antippen eines Absatzes springt dorthin. Gewickelt und vormontiert wird auf der Werkbank vor der
   Grundplatte (Drahtringe, beiseitegelegtes Drahtstück T, Statorspule, Rotor mit Stromwender); Drahtenden werden

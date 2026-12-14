@@ -268,7 +268,30 @@ achse.add(kommGruppe);
 export const pins = {};
 export const stromwenderKoerper = new THREE.Group();   // Nabe und Scheiben (ohne die Stifte)
 kommGruppe.add(stromwenderKoerper);
-export const PIN_ENDE = CM.length / 2 + 1.5;   // Stifte reichen von −PIN_ENDE bis +PIN_ENDE (lokal)
+export const PIN_ENDE = CM.length / 2 + 1.5;   // Ende auf der Seite des Rotors (lokal +x); dort der Haken
+const PIN_INNEN = CM.length / 2 + 0.6;          // gerades Stück auf der anderen Seite, knapp über die Scheibe hinaus
+// Kupferstifte: gerader Stift, an der Spitze zum Rotor ein Haken (Öse), am anderen Ende ein kurzes Stück, das nach
+// dem Aufstecken des Stromwenders umgebogen wird. Beides wird nach außen (von der Achse weg) gebogen.
+const HAKEN = { r: 1.35, winkel: 1.5 * Math.PI, dicke: CM.pinR };
+const UMBIEGEN = { laenge: 2.6, winkel: Math.PI * 0.3 };
+export const SCHLAUFE_ABSTAND = 2 * HAKEN.r;     // Mitte der Drahtschlaufe: oben in der Öse (radial nach außen)
+// Rohr entlang eines Kreisbogens: Anfang start, Richtung ±x (richtung), gebogen zur Seite n (±y), Bogenwinkel winkel
+function bogenRohr(start, richtung, n, laenge, winkel, dicke) {
+  const pts = [];
+  const N = 16;
+  for (let i = 0; i <= N; i++) {
+    const s = laenge * i / N;
+    let dx = s, dy = 0;
+    if (winkel > 1e-3) {
+      const r = laenge / winkel, phi = winkel * i / N;
+      dx = r * Math.sin(phi);
+      dy = r * (1 - Math.cos(phi));
+    }
+    pts.push(new THREE.Vector3(start + richtung * dx, n * dy, 0));
+  }
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), N, dicke, 8, false);
+}
+const stiftBiegung = {};   // Buchstabe → { haken, ende } (Meshes)
 {
   const nabe = new THREE.CylinderGeometry(CM.hubR, CM.hubR, CM.length, 20);
   nabe.rotateZ(Math.PI / 2);
@@ -280,23 +303,40 @@ export const PIN_ENDE = CM.length / 2 + 1.5;   // Stifte reichen von −PIN_ENDE
     m.position.x = s * (CM.length / 2 - CM.discThick / 2);
     markiere(m, 'L');
   }
-  const stift = new THREE.CylinderGeometry(CM.pinR, CM.pinR, 2 * PIN_ENDE, 10);
+  const stift = new THREE.CylinderGeometry(CM.pinR, CM.pinR, PIN_ENDE + PIN_INNEN, 10);
   stift.rotateZ(Math.PI / 2);
-  const oese = new THREE.TorusGeometry(1, 0.3, 6, 14);
+  stift.translate((PIN_ENDE - PIN_INNEN) / 2, 0, 0);
   for (const [teil, y] of [['J', -CM.pinOffset], ['K', CM.pinOffset]]) {
     const g = new THREE.Group();
     g.position.y = y;
     addMesh(stift, matPin[teil], g);
-    const o = addMesh(oese, matPin[teil], g);
-    o.position.set(PIN_ENDE - 0.6, y > 0 ? 1 : -1, 0);
-    o.rotation.y = Math.PI / 2;
+    stiftBiegung[teil] = {
+      haken: addMesh(new THREE.BufferGeometry(), matPin[teil], g),
+      ende: addMesh(new THREE.BufferGeometry(), matPin[teil], g),
+      n: Math.sign(y),
+    };
     markiere(g, teil);
     kommGruppe.add(g);
     pins[teil] = g;
-    setzeAnker(teil, g, -PIN_ENDE - 1.5, 0, 0);
+    setzeAnker(teil, g, -PIN_INNEN - 4, 0, 0);
   }
 }
 setzeAnker('L', traeger, CM.x, CM.discR + 4, 0);
+
+/** Kupferstifte biegen: haken und ende von 0 (gerade) bis 1 (fertig gebogen); die Bauanleitung animiert das */
+let biegungJetzt = null;
+export function stifteBiegen(haken = 1, ende = 1) {
+  const schluessel = `${haken.toFixed(3)}/${ende.toFixed(3)}`;
+  if (schluessel === biegungJetzt) return;
+  biegungJetzt = schluessel;
+  for (const b of Object.values(stiftBiegung)) {
+    b.haken.geometry.dispose();
+    b.haken.geometry = bogenRohr(PIN_ENDE, 1, b.n, HAKEN.r * HAKEN.winkel, haken * HAKEN.winkel, HAKEN.dicke);
+    b.ende.geometry.dispose();
+    b.ende.geometry = bogenRohr(-PIN_INNEN, -1, b.n, UMBIEGEN.laenge, ende * UMBIEGEN.winkel, CM.pinR);
+  }
+}
+stifteBiegen();
 
 // Antriebsrädchen S (mit Markierung, damit man die Drehung sieht)
 export const rad = new THREE.Group();
@@ -541,10 +581,12 @@ for (const [k, st] of [['H', hStart], ['I', iStart]]) {
   loseDraehte[k] = g;
 }
 let drahtPhi = null;
+// Mitte der Drahtschlaufe in der Öse des Stifts (Koordinaten der Achse; der Stromwender ist um φ_err verdreht)
 export function stiftEnde(teil, phiErr) {
-  const y = teil === 'J' ? -CM.pinOffset : CM.pinOffset;
-  return v(CM.x + PIN_ENDE - 0.6, y * Math.cos(phiErr), y * Math.sin(phiErr));
+  const y = teil === 'J' ? -(CM.pinOffset + SCHLAUFE_ABSTAND) : CM.pinOffset + SCHLAUFE_ABSTAND;
+  return v(CM.x + PIN_ENDE, y * Math.cos(phiErr), y * Math.sin(phiErr));
 }
+const schlaufeGeo = new THREE.TorusGeometry(HAKEN.dicke + 0.55, 0.3, 8, 20).rotateY(Math.PI / 2);   // um den Hakendraht
 function rotorDraht(von, bis) {
   const yz = new THREE.Vector2(von.y + bis.y, von.z + bis.z);
   if (yz.length() < 1) yz.set(-von.z, von.y);
@@ -565,9 +607,13 @@ export function rotorDraehte(phiErr) {
       for (let i = antippbar.length - 1; i >= 0; i--) if (antippbar[i].userData.teil === k) antippbar.splice(i, 1);
     }
     const g = new THREE.Group();
-    const geo = drahtGeometrien(KURVEN[k], 0.5, 0.08, BLANK[k]);   // H: Kurve beginnt am Stift, I endet am Stift
+    const geo = drahtGeometrien(KURVEN[k], 0.5, 0.12, BLANK[k]);   // H: Kurve beginnt am Stift, I endet am Stift
     addMesh(geo.isoliert, mat.wire, g);
     addMesh(geo.enden, mat.copper, g);
+    // blankes Drahtende als Schlaufe durch die Öse des Stifts
+    const schlaufe = addMesh(schlaufeGeo, mat.copper, g);
+    schlaufe.position.copy(stiftEnde(k === 'H' ? 'J' : 'K', phiErr));
+    schlaufe.rotation.x = phiErr;
     markiere(g, k);
     g.visible = warSichtbar;
     achse.add(g);
