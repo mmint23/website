@@ -1,0 +1,104 @@
+/* Ergänzungen für „Ist die Zukunft berechenbar?“ (Grundgestaltung: style.css, Kopie aus lineare-regression) */
+.unterreiter {
+  display: flex; gap: 4px; max-width: 1280px; margin: 0 auto;
+  overflow-x: auto; -webkit-overflow-scrolling: touch; border-top: 1px solid var(--linie);
+}
+.unterreiter a {
+  flex: none; padding: 8px 12px; color: var(--grau); text-decoration: none; font-weight: 600; font-size: 0.88rem;
+  border-bottom: 3px solid transparent;
+}
+.unterreiter a[aria-current="page"] { color: var(--blau); border-bottom-color: var(--blau); }
+.seite > .karte + .karte, .seite > .karte + .arbeitsflaeche, .seite > .arbeitsflaeche + .karte { margin-top: 16px; }
+.text-block p { margin: 0 0 8px; max-width: 900px; }
+.leitfrage { font-weight: 600; color: var(--blau); }
+.mini-text { font-size: 1.2rem; font-family: Georgia, serif; padding: 8px 12px; background: var(--blau-hell); border-radius: 8px; display: inline-block; }
+.infokasten { border-left: 5px solid #f9a825; background: #fffde7; }
+.formel-zeile { font-size: 1.15rem; font-weight: 600; }
+
+/* Lektion 1 */
+.eingabe-tabelle { border-collapse: collapse; margin: 8px 0; }
+.eingabe-tabelle th { text-align: left; padding: 4px 8px; font-size: 0.9rem; }
+.eingabe-tabelle td { padding: 3px 6px; }
+.eingabe-tabelle input { min-height: 44px; width: 150px; padding: 6px 10px; border: 1px solid #9aa7b4; border-radius: 8px; }
+.e-ok { font-weight: 700; min-width: 140px; }
+.e-ok.richtig, .rueckmeldung.richtig { color: var(--gruen); }
+.e-ok.falsch, .rueckmeldung.falsch { color: var(--rot); }
+.rueckmeldung { font-weight: 600; min-height: 1.5em; }
+.baum { overflow-x: auto; }
+.baum-svg { display: block; min-width: 640px; width: 100%; max-width: 900px; }
+.baum-svg line { stroke: #9aa7b4; stroke-width: 2; }
+.baum-svg line.an { stroke: #e65100; stroke-width: 4; }
+.baum-svg .ast { font: 600 14px system-ui, sans-serif; fill: var(--grau); }
+.baum-svg .ast.an { fill: #e65100; }
+.baum-svg .knoten rect { fill: #fff; stroke: #9aa7b4; stroke-width: 1.5; }
+.baum-svg .knoten text { font: 600 13px system-ui, sans-serif; fill: var(--text); }
+.baum-svg .knoten.an rect { fill: #fff3e0; stroke: #e65100; stroke-width: 2.5; }
+.pfad { font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+
+/* Texte und Wörter */
+.text-wahl { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: flex-end; margin-bottom: 10px; }
+.text-wahl .feld { min-width: 260px; flex: 1; }
+.eigen { width: 100%; font-size: 0.9rem; }
+.text-anzeige { max-height: 320px; overflow-y: auto; margin-top: 8px; padding: 10px 12px; border: 1px solid var(--linie); border-radius: 8px; line-height: 1.9; font-family: Georgia, serif; }
+.tok { cursor: pointer; border-radius: 4px; padding: 1px 1px; }
+.tok:hover { background: var(--blau-hell); }
+.tok.an { background: #ffe082; }
+.erzeugt { line-height: 2.1; font-family: Georgia, serif; font-size: 1.05rem; min-height: 2em; }
+.wort-knopf {
+  min-height: 0; padding: 1px 4px; border: none; border-radius: 4px; background: transparent; font: inherit; cursor: pointer;
+}
+.wort-knopf:hover:not(:disabled) { background: var(--blau-hell); }
+.wort-knopf.aktiv { outline: 2px solid var(--blau); }
+.wort-knopf.kopiert, .markierung { background: #ffe082; }
+.wort-knopf.treffer { background: #c8e6c9; }
+.wort-knopf.fehler { background: #ffcdd2; }
+.treffer-farbe { background: #c8e6c9; padding: 0 4px; border-radius: 4px; }
+.fehler-farbe { background: #ffcdd2; padding: 0 4px; border-radius: 4px; }
+.beispiel-text { line-height: 2.1; font-family: Georgia, serif; }
+
+/* Folgewort-Tabelle */
+.kontext-titel { margin: 0 0 6px; }
+.rueckfall { margin: 0 0 6px; padding: 6px 10px; border-radius: 8px; background: #fff3e0; color: #8a4b00; font-size: 0.9rem; }
+.folge { width: 100%; border-collapse: collapse; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.folge th { text-align: left; font-weight: 600; color: var(--grau); padding: 4px 6px; border-bottom: 1px solid var(--linie); }
+.folge td { padding: 4px 6px; border-bottom: 1px solid #eef1f4; }
+.folge .wort { font-weight: 600; }
+.folge .zahl { text-align: right; }
+.folge .bruch { white-space: nowrap; }
+.balken-zelle { width: 30%; }
+.balken { display: block; height: 12px; border-radius: 6px; background: var(--blau); }
+
+/* Zahlenstrahl */
+.zahlenstrahl { margin: 34px 0 4px; }
+.strahl { position: relative; height: 34px; border-radius: 6px; overflow: visible; background: #eef1f4; }
+.abschnitt { position: absolute; top: 0; height: 100%; border-right: 2px solid #fff; display: flex; align-items: center; justify-content: center; opacity: 0.55; overflow: hidden; }
+.abschnitt span { color: #fff; font-weight: 700; font-size: 0.85rem; white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
+.abschnitt.gezogen { opacity: 1; box-shadow: inset 0 0 0 3px #1d2733; }
+.marke { position: absolute; top: -8px; bottom: -8px; width: 3px; margin-left: -1.5px; background: #1d2733; }
+.marke span { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); white-space: nowrap; font-weight: 700; font-size: 0.85rem; }
+.skala { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--grau); }
+.legende { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.legende i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+
+/* Kennzahlen und Balkendiagramme */
+.kennzahl-tabelle { border-collapse: collapse; margin: 8px 0 12px; font-variant-numeric: tabular-nums; }
+.kennzahl-tabelle th, .kennzahl-tabelle td { padding: 6px 12px; border-bottom: 1px solid var(--linie); text-align: right; }
+.kennzahl-tabelle td:first-child { text-align: left; }
+.kennzahl-tabelle .an { background: var(--blau-hell); font-weight: 700; }
+.balken-zeile { display: grid; grid-template-columns: 90px 1fr 170px; gap: 10px; align-items: center; margin: 4px 0; }
+.b-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.b-spur { position: relative; height: 20px; background: #eef1f4; border-radius: 6px; }
+.b-wert { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 6px; background: var(--blau); transition: width 0.2s; }
+.b-wert.treffer { background: var(--gruen); }
+.b-wert.unbekannt { background: #9aa7b4; top: 5px; bottom: 5px; }
+.b-original { position: absolute; top: -3px; bottom: -3px; width: 3px; margin-left: -1.5px; background: #e65100; }
+.b-zahl { font-variant-numeric: tabular-nums; }
+.segmented { display: flex; gap: 6px; }
+.segmented button { flex: 1; }
+.segmented button.active { background: var(--blau); border-color: var(--blau); color: #fff; }
+input[type=range] { width: 100%; height: 36px; accent-color: var(--blau); }
+.startwert input { max-width: 240px; }
+
+@media (max-width: 700px) {
+  .balken-zeile { grid-template-columns: 70px 1fr 110px; font-size: 0.85rem; }
+}

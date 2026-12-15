@@ -1,0 +1,219 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+:root {
+  --blau: #1d4f91; --blau-hell: #e8f0fa; --text: #1d2733; --grau: #4a5866; --linie: #d5dce3; --hinter: #eef2f6;
+  --gruen: #2e7d32; --rot: #c62828; --orange: #d84315;
+}
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--text);
+  background: var(--hinter);
+  line-height: 1.5;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #9aa7b4;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:hover:not(:disabled) { background: #f0f4f8; }
+button:disabled { opacity: 0.45; cursor: default; }
+.knopf-haupt { background: var(--blau); border-color: var(--blau); color: #fff; font-weight: 600; }
+.knopf-haupt:hover:not(:disabled) { background: #163d70; }
+.schalter[aria-pressed="true"], .schalter[aria-pressed="true"]:hover { background: var(--blau); border-color: var(--blau); color: #fff; }
+.klein { font-size: 0.85rem; color: var(--grau); }
+
+/* Kopf mit Reitern */
+.kopf {
+  position: sticky; top: 0; z-index: 20;
+  background: #fff;
+  border-bottom: 1px solid var(--linie);
+  padding: calc(8px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));
+}
+.kopf-zeile { display: flex; align-items: center; gap: 12px; max-width: 1280px; margin: 0 auto; }
+.kopf h1 { flex: 1; margin: 0; font-size: 1.3rem; }
+.kopf-knoepfe { display: flex; gap: 8px; }
+.laser-btn { color: var(--rot); border-color: var(--rot); }
+.laser-btn[aria-pressed="true"] { background: var(--rot); color: #fff; }
+.reiter {
+  display: flex; gap: 4px; max-width: 1280px; margin: 8px auto 0;
+  overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin;
+}
+.reiter a {
+  flex: none;
+  padding: 10px 14px;
+  border-radius: 8px 8px 0 0;
+  color: var(--grau);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.92rem;
+  border-bottom: 3px solid transparent;
+}
+.reiter a:hover { background: var(--hinter); }
+.reiter a[aria-current="page"] { color: var(--blau); border-bottom-color: var(--blau); }
+
+main { max-width: 1280px; margin: 0 auto; padding: 16px calc(16px + env(safe-area-inset-right)) 40px calc(16px + env(safe-area-inset-left)); }
+.seiten-titel { margin: 4px 0 12px; font-size: 1.5rem; }
+.karte { background: #fff; border-radius: 10px; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08); padding: 14px 16px; }
+.karte h3 { margin: 0 0 8px; font-size: 1.05rem; }
+
+/* Lernaufgaben */
+.aufgaben { margin-bottom: 16px; }
+.aufgaben summary { font-weight: 700; font-size: 1.05rem; cursor: pointer; min-height: 32px; }
+.aufgaben-text { max-width: 900px; }
+.aufgaben-text li { margin-bottom: 8px; }
+.aufgaben-text .hinweis { margin: 4px 0 0; color: var(--grau); font-style: italic; }
+.aufgaben-text h3 { margin-top: 20px; }
+.aufgaben-text a { color: var(--blau); }
+
+/* Arbeitsfläche: Diagramm links, Steuerung rechts */
+.arbeitsflaeche { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; align-items: start; }
+.steuerung { display: flex; flex-direction: column; gap: 10px; }
+.steuerung > button { width: 100%; }
+.feld { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 0.92rem; }
+.feld select, .feld input, textarea {
+  min-height: 44px; padding: 8px 10px; border: 1px solid #9aa7b4; border-radius: 8px; background: #fff; font-weight: 400;
+}
+.schalter-platz, .knoepfe { display: flex; flex-direction: column; gap: 8px; }
+.regler { margin-top: 4px; }
+.regler-kopf { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 600; font-size: 0.92rem; }
+.regler-zahl { width: 120px; min-height: 40px; padding: 6px 8px; text-align: right; border: 1px solid #9aa7b4; border-radius: 8px; font-variant-numeric: tabular-nums; }
+.regler input[type=range] { width: 100%; height: 36px; accent-color: var(--blau); }
+
+/* Diagramm */
+.diagramm { position: relative; width: 100%; }
+.diagramm canvas { display: block; width: 100%; }
+.diagramm-tip {
+  position: absolute; z-index: 2; pointer-events: none;
+  padding: 6px 10px; border-radius: 8px; background: rgba(29, 39, 51, 0.92); color: #fff; font-size: 0.85rem;
+  max-width: 220px; line-height: 1.35;
+}
+.werte { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 12px; }
+.werte[hidden] { display: none; }
+.wert { padding: 10px 12px; border-radius: 8px; background: var(--blau-hell); display: flex; flex-direction: column; gap: 2px; }
+.wert > span { font-size: 0.85rem; color: var(--grau); }
+.wert > strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.wert > small { color: var(--grau); }
+.wert.loss { background: #fbe9e7; }
+.wert.optimal { background: #e8f5e9; }
+.wert.formel { grid-column: 1 / -1; background: #f6f8fa; overflow-x: auto; }
+.video { margin-top: 16px; position: relative; aspect-ratio: 16 / 9; padding: 0; overflow: hidden; }
+.video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+/* Punkte eintippen (Manuell) */
+.editor h3 { margin: 6px 0 0; }
+.editor table { width: 100%; border-collapse: collapse; }
+.editor th { width: 32px; text-align: left; color: var(--grau); font-weight: 600; }
+.editor td { padding: 3px; }
+.editor input { width: 100%; min-height: 40px; padding: 6px 8px; border: 1px solid #9aa7b4; border-radius: 8px; text-align: right; }
+.editor .weg { min-height: 40px; width: 40px; padding: 0; }
+.zeile { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+
+/* Newton */
+.newton-flaeche { position: relative; }
+.newton-flaeche canvas { display: block; width: 100%; touch-action: none; cursor: grab; border-radius: 8px; border: 1px solid var(--linie); }
+.newton-flaeche canvas.zieht { cursor: grabbing; }
+.ecke-rechts { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; }
+.ecke-rechts button { background: rgba(255, 255, 255, 0.9); }
+.ecke-links { position: absolute; top: 8px; left: 8px; padding: 4px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.9); font-size: 0.85rem; color: var(--blau); font-weight: 600; }
+.chips, .beispiele { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip { min-height: 36px; padding: 4px 12px; border-radius: 18px; font-size: 0.88rem; }
+.fehler { margin: 0; color: var(--rot); font-size: 0.88rem; }
+.ungueltig { border-color: var(--rot) !important; background: #fff5f5 !important; }
+.ablauf.aktiv { background: #fbe9e7; border-color: var(--orange); }
+.iterationen { width: 100%; border-collapse: collapse; margin-top: 10px; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+.iterationen th, .iterationen td { padding: 4px 8px; text-align: right; border-bottom: 1px solid var(--linie); }
+.iterationen th:first-child, .iterationen td:first-child { text-align: left; }
+.iterationen tr.aktiv { background: #fff3e0; }
+.iterationen tr.erledigt { color: var(--grau); }
+.erfolg { color: var(--gruen); font-weight: 600; }
+.herleitung { margin-top: 16px; }
+.herleitung details { border: 1px solid var(--linie); border-radius: 8px; margin-bottom: 8px; }
+.herleitung summary { padding: 10px 12px; cursor: pointer; font-weight: 600; min-height: 44px; }
+.herleitung details > div { padding: 0 14px 10px; }
+.merke { margin-top: 12px; padding: 12px 14px; border: 2px solid var(--blau); border-radius: 8px; }
+
+/* Zuordnung */
+.aussagen { list-style: none; margin: 12px 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-width: 820px; }
+.aussage {
+  display: flex; align-items: center; gap: 10px; padding: 8px 10px;
+  border: 1px solid var(--linie); border-radius: 8px; background: #fff;
+  touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
+}
+.aussage.gezogen { position: relative; z-index: 5; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2); cursor: grabbing; }
+.aussage .griff { color: #9aa7b4; font-size: 1.2rem; }
+.aussage .nummer { font-weight: 700; min-width: 1.6em; }
+.aussage .text { flex: 1; }
+.aussage .pfeile { display: flex; gap: 4px; }
+.aussage .pfeile button { min-height: 40px; width: 40px; padding: 0; }
+.aussage.richtig { border-color: var(--gruen); background: #e8f5e9; }
+.aussage.falsch { border-color: var(--rot); background: #fdecea; }
+.ergebnis { font-weight: 600; }
+
+/* Eigene Daten */
+.laden { margin-bottom: 16px; outline: none; }
+.ablage { border: 2px dashed #9aa7b4; border-radius: 10px; padding: 18px; text-align: center; }
+.ablage p { margin: 4px 0; }
+.ablage .beispiele, .ablage .einfuegen { justify-content: center; margin-top: 10px; text-align: left; }
+.ablage.klein-ablage { padding: 8px 12px; }
+.ablage.klein-ablage .klein:first-of-type { display: none; }
+.laden.drueber .ablage { border-color: var(--blau); background: var(--blau-hell); }
+.datei-knopf { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 14px; border-radius: 8px; cursor: pointer; margin-left: 6px; }
+.einfuegen summary { cursor: pointer; color: var(--blau); font-weight: 600; min-height: 32px; }
+.einfuegen textarea { width: 100%; margin-top: 6px; font-family: ui-monospace, monospace; font-size: 0.85rem; }
+.meldung { margin: 10px 0 0; padding: 8px 12px; border-radius: 8px; }
+.meldung.fehler { background: #fdecea; color: var(--rot); }
+.meldung.info { background: var(--blau-hell); color: var(--blau); }
+.datei-info { margin-top: 12px; }
+.datei-kopf { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.datei-kopf .leeren { margin-left: auto; }
+.optionen { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; margin-top: 8px; }
+.optionen .feld { min-width: 180px; }
+.haken { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.haken input { width: 22px; height: 22px; accent-color: var(--blau); }
+.spalten-wahl { margin-bottom: 16px; display: flex; flex-direction: column; gap: 10px; }
+.achsen { display: grid; grid-template-columns: 1fr auto 1fr 1fr; gap: 10px; align-items: end; }
+.achsen .feld { min-width: 0; }
+.achsen select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+.tauschen { width: 44px; padding: 0; font-size: 1.2rem; }
+.tipp { padding: 10px 12px; border-radius: 8px; background: #fff8e1; }
+.tipp button { min-height: 36px; margin: 4px 4px 0 0; padding: 4px 10px; }
+.filter { border: 1px solid var(--linie); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.filter-kopf { display: flex; gap: 8px; align-items: flex-end; }
+.filter-kopf .feld { flex: 1; }
+.f-weg { width: 44px; padding: 0; }
+.f-suche { min-height: 40px; padding: 6px 10px; border: 1px solid #9aa7b4; border-radius: 8px; }
+.f-werte { max-height: 190px; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 12px; }
+.f-werte label { display: flex; gap: 6px; align-items: center; min-height: 32px; }
+.f-werte label[hidden] { display: none; }
+.f-werte input { width: 20px; height: 20px; accent-color: var(--blau); }
+.f-info { margin: 0; }
+.f-bereich { display: flex; gap: 10px; }
+.f-bereich .feld { flex: 1; }
+.filter-dazu { align-self: flex-start; }
+.uebersicht summary { cursor: pointer; color: var(--blau); font-weight: 600; min-height: 32px; }
+.tabelle-scroll { overflow-x: auto; margin-top: 8px; }
+.spalten-tabelle, .vorschau { border-collapse: collapse; font-size: 0.85rem; }
+.spalten-tabelle th, .spalten-tabelle td, .vorschau th, .vorschau td { padding: 4px 10px; border-bottom: 1px solid var(--linie); text-align: left; white-space: nowrap; }
+.vorschau td { max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.punkte-info { margin: 8px 0 0; }
+.vorhersage { border-top: 1px solid var(--linie); padding-top: 10px; }
+.vorhersage h3 { font-size: 0.98rem; }
+.vy { margin: 6px 0 0; font-variant-numeric: tabular-nums; }
+
+/* schmale Bildschirme und Hochformat: Steuerung unter das Diagramm */
+@media (max-width: 900px) {
+  .arbeitsflaeche { grid-template-columns: 1fr; }
+  .achsen { grid-template-columns: 1fr auto 1fr; }
+  .achsen .feld:last-child { grid-column: 1 / -1; }
+}
+@media (max-width: 560px) {
+  .kopf h1 { font-size: 1.1rem; }
+  #linkBtn { display: none; }
+}
