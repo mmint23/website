@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Ist die Zukunft berechenbar?</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/sprache.css" />
+</head>
+<body>
+  <header class="kopf">
+    <div class="kopf-zeile">
+      <h1>Ist die Zukunft berechenbar?</h1>
+      <div class="kopf-knoepfe">
+        <button class="laser-btn" data-laser type="button" aria-pressed="false" title="Mit Apple Pencil oder Maus markieren (Taste L)">Laserpointer</button>
+        <button id="linkBtn" type="button">Link / QR-Code</button>
+      </div>
+    </div>
+    <nav class="reiter" aria-label="Bereiche">
+      <a href="#regression" data-bereich="regression">1 · Lineare Regression</a>
+      <a href="#daten" data-bereich="daten">2 · Eigene Daten</a>
+      <a href="#sprache-1" data-bereich="sprache">3 · Wie sagt eine KI das nächste Wort voraus?</a>
+    </nav>
+    <nav class="unterreiter" aria-label="Lektionen Sprachmodell" hidden></nav>
+  </header>
+  <main id="inhalt"></main>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
