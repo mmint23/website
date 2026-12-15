@@ -1,0 +1,9 @@
+{
+  "name": "lineare-regression",
+  "private": true,
+  "description": "Lineare Regression: Geraden an Daten anpassen, Lossfunktion, Newtonverfahren, eigene Datensätze hochladen",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}
