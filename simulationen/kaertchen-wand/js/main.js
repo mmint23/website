@@ -6,12 +6,15 @@
 // Rollen (gemeinsam/verbindung.js): Lehrerseite …/kaertchen-wand/?lehrer (über den Abgabe-Server, npm start),
 // Schüler über den QR-Code (?raum=…). Ohne Server: Einzelgerät-Modus – alles nur auf diesem Gerät, mit denselben
 // Regeln (gemeinsam/wand/wand.js), gespeichert im Browser.
+//
+// Zweiter Reiter: Argumentationswaage (waage.js), im selben Raum und über dieselbe Verbindung.
 // ------------------------------------------------------------------
 import { verbindungStarten, aufNachricht, aufStatus, senden, adresseFuer, raum, speicher } from '../../../gemeinsam/verbindung.js';
 import { setLinkUrl, showLink } from '../../../gemeinsam/link.js';
 import { initLaser } from '../../../gemeinsam/laser/laser.js';
 import { neueWand, anwenden, stand, darfBewegen, darfVerbinden, GRENZEN } from '../../../gemeinsam/wand/wand.js';
 import { Flaeche } from './flaeche.js';
+import { waageStarten, waageZeigen, waageEinzel } from './waage.js';
 
 const $ = id => document.getElementById(id);
 const neueId = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), b => (b % 36).toString(36)).join('');
@@ -73,7 +76,7 @@ function empfange(n) {
       for (const l of n.linien) flaeche.setzeLinie(l);
       for (const id of n.gesperrt ?? []) flaeche.fremdGesperrt(id, true);
       for (const e of entwuerfe.values()) flaeche.setzeKarte(e, { entwurf: true });
-      if (ersteAnsicht) { ersteAnsicht = false; requestAnimationFrame(() => flaeche.allesZeigen()); }
+      ersteAnsichtZeigen();
       leisteAktualisieren();
       if (w.lehrer && !einzel) sicherungAnbieten(n);
       break;
@@ -226,8 +229,8 @@ $('allesZeigen').addEventListener('click', () => flaeche.allesZeigen());
 $('zoomEin').addEventListener('click', () => flaeche.zoome(1.25));
 $('zoomAus').addEventListener('click', () => flaeche.zoome(0.8));
 $('sortieren').addEventListener('click', () => schicke({ typ: 'wand-sortieren', wert: w.sortieren === 'alle' ? 'lehrer' : 'alle' }));
-$('qr').addEventListener('click', () => showLink());
-$('lehrerQr').addEventListener('click', () => showLink(adresseFuer({ lehrer: '' }),
+$('qr').addEventListener('click', () => { if (!einzel) setLinkUrl(mitReiter(adresseFuer())); showLink(); });
+$('lehrerQr').addEventListener('click', () => showLink(mitReiter(adresseFuer({ lehrer: '' })),
   'Lehrerseite – nur für die Lehrkraft. Mit einem eigenen Gerät (z. B. iPad) scannen; es kommt in denselben Raum.'));
 $('leeren').addEventListener('click', () => { if (confirm('Wirklich alle Kärtchen und Verbindungen von der Wand entfernen?')) schicke({ typ: 'wand-leeren' }); });
 $('speichern').addEventListener('click', () => {
@@ -282,6 +285,32 @@ function einzelLaden() {
 }
 const einzelSpeichern = () => speicher('wand-einzel', JSON.stringify({ karten: [...einzel.karten.values()], linien: [...einzel.linien.values()] }));
 
+// ---------- Reiter: Kärtchen-Wand oder Argumentationswaage ----------
+// Steht als #waage in der Adresse (auch im QR-Code), damit Neuladen und Scannen beim selben Werkzeug landen
+const reiterAusAdresse = () => (location.hash === '#waage' ? 'waage' : 'wand');
+function reiterZeigen(reiter) {
+  document.body.dataset.reiter = reiter;
+  for (const b of document.querySelectorAll('[data-reiter-knopf]')) {
+    if (b.dataset.reiterKnopf === reiter) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  }
+  if (reiter === 'waage') waageZeigen(); else ersteAnsichtZeigen();
+}
+for (const b of document.querySelectorAll('[data-reiter-knopf]')) {
+  b.addEventListener('click', () => {
+    history.replaceState(null, '', b.dataset.reiterKnopf === 'waage' ? '#waage' : location.pathname + location.search);
+    reiterZeigen(b.dataset.reiterKnopf);
+  });
+}
+window.addEventListener('hashchange', () => reiterZeigen(reiterAusAdresse()));
+const mitReiter = adresse => adresse + (document.body.dataset.reiter === 'waage' ? '#waage' : '');
+
+/** Beim ersten Stand alle Kärtchen ins Bild holen – erst wenn die Wand zu sehen ist (vorher hat sie keine Größe) */
+function ersteAnsichtZeigen() {
+  if (!ersteAnsicht || w.ich === null || document.body.dataset.reiter !== 'wand') return;
+  ersteAnsicht = false;
+  requestAnimationFrame(() => flaeche.allesZeigen());
+}
+
 // ---------- Anzeige ----------
 let meldungZeit = null;
 function meldung(text, ok = false) {
@@ -315,19 +344,21 @@ function leisteAktualisieren() {
 
 // ---------- Start ----------
 $('name').value = speicher('wand-name') ?? '';
+waageStarten({ meldung, neueId });
+reiterZeigen(reiterAusAdresse());
 const rolle = await verbindungStarten(ID_KARTE);
 if (!rolle) {
   // Ohne Abgabe-Server: alles nur auf diesem Gerät
   $('einzelHinweis').hidden = false;
   w.ich = 'lehrer'; w.lehrer = true;
   einzelLaden();
+  waageEinzel();
 } else {
   entwuerfeLaden();
   w.lehrer = rolle === 'lehrer';
-  if (w.lehrer) setLinkUrl(adresseFuer());
   aufStatus(offen => {
     online = offen;
-    if (offen) senden({ typ: 'wand-abo' });
+    if (offen) { senden({ typ: 'wand-abo' }); senden({ typ: 'waage-abo' }); }
     leisteAktualisieren();
   });
 }

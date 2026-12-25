@@ -8,7 +8,7 @@
 // - Live-Steuerung (gemeinsam/live/): ein Schülergerät steuert die Simulation am Beamer; der Server reicht den
 //   Zustand der Simulation zwischen Schüler- und Lehrergerät weiter.
 // - Gemeinsame Wand (gemeinsam/wand/): Kärtchen, die Schüler freigeben und gemeinsam sortieren – alle Geräte des
-//   Raums sehen jede Änderung sofort.
+//   Raums sehen jede Änderung sofort. Ebenso die Argumentationswaage (gemeinsam/wand/waage.js).
 // - hält alles nur im Arbeitsspeicher; beim Beenden ist alles weg. Keine Abhängigkeiten außer Node.js (≥ 18).
 //
 // Start:  npm start   bzw.  node server/server.js      Umgebungsvariablen: PORT (8080), PIN (sonst ohne PIN)
@@ -21,7 +21,8 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { pruefen, GRENZEN } from '../gemeinsam/tafel/striche.js';
 import { annehmen } from './websocket.js';
-import { neueWand, anwenden as wandAnwenden, stand as wandStand, sitzWeg } from '../gemeinsam/wand/wand.js';
+import * as wandRegeln from '../gemeinsam/wand/wand.js';
+import * as waageRegeln from '../gemeinsam/wand/waage.js';
 
 const PORT = Number(process.env.PORT) || 8080;
 // Lehrer-PIN nur, wenn beim Start gesetzt (PIN=… npm start); sonst braucht die Lehrerseite keine Anmeldung
@@ -197,6 +198,8 @@ async function api(req, res, url) {
 //            wand-linie, wand-linie-weg; nur Lehrkraft: wand-sortieren, wand-leeren, wand-laden
 //            Server → Gerät: dieselben Änderungen an alle (bzw. an die anderen), Ablehnung als
 //            { typ: 'wand-fehler', text, zurueck }
+//   Waage:   genauso mit waage-… (gemeinsam/wand/waage.js): waage-abo → waage-stand; waage-karte, waage-text,
+//            waage-gewicht, waage-loeschen; nur Lehrkraft: waage-legen, waage-frage, waage-leeren, waage-laden
 
 function verbunden(v) {
   const ip = ipVon(v.req);
@@ -205,7 +208,7 @@ function verbunden(v) {
   v.on('ende', () => {
     verbindungen.delete(v);
     const wand = raeume.get(v.raum)?.wand;
-    if (wand) wandVerteilen(v, sitzWeg(wand, v.sitz));
+    if (wand) werkzeugVerteilen(v, 'wand', wandRegeln.sitzWeg(wand, v.sitz));
     if (v.rolle === 'schueler') onlineMelden(v.raum);
     const live = raeume.get(v.raum)?.live;
     if (live?.schueler === v) {
@@ -257,7 +260,8 @@ function bearbeiten(v, ip, nachricht) {
   }
 
   if (nachricht.typ === 'zustand') return liveZustand(v, nachricht.daten);
-  if (v.rolle && nachricht.typ?.startsWith('wand-')) return wandNachricht(v, ip, nachricht);
+  const werkzeug = /^(wand|waage)-/.exec(nachricht.typ)?.[1];
+  if (v.rolle && werkzeug) return werkzeugNachricht(v, ip, werkzeug, nachricht);
   if (v.rolle === 'lehrer' && nachricht.typ?.startsWith('live-')) return liveLehrer(v, nachricht);
 
   if (v.rolle === 'schueler' && nachricht.typ === 'abgabe') {
@@ -299,42 +303,49 @@ function bearbeiten(v, ip, nachricht) {
   }
 }
 
-// ---------------- Gemeinsame Wand: Kärtchen freigeben, verschieben, verbinden
+// ---------------- Gemeinsame Werkzeuge: Kärtchen-Wand und Argumentationswaage
+
+// Je Werkzeug ein Zustand im Raum (r.wand, r.waage) und die Regeln dazu; Nachrichten beginnen mit dem Namen des Werkzeugs
+const WERKZEUGE = {
+  wand: { ...wandRegeln, neu: wandRegeln.neueWand },
+  waage: { ...waageRegeln, neu: waageRegeln.neueWaage },
+};
 
 // Wer ein Kärtchen besitzt: Lehrkraft 'lehrer', Schüler eine aus der Geräte-ID abgeleitete Kennung (die Geräte-ID selbst
 // bleibt geheim, sonst könnte man sich als jemand anderes ausgeben)
 const wandKennung = v => (v.rolle === 'lehrer' ? 'lehrer' : 'g' + crypto.createHash('sha256').update(v.geraet).digest('hex').slice(0, 12));
 const akteur = v => ({ kennung: wandKennung(v), lehrer: v.rolle === 'lehrer', sitz: v.sitz });
 
-function wandVerteilen(absender, meldungen) {
+function werkzeugVerteilen(absender, werkzeug, meldungen) {
   for (const m of meldungen) {
     for (const v of verbindungen) {
-      if (v.raum !== absender.raum || !v.wandAbo) continue;
-      if (m.an === 'stand') v.senden(wandStand(raeume.get(v.raum).wand, akteur(v)));
+      if (v.raum !== absender.raum || !v.abos?.has(werkzeug)) continue;
+      if (m.an === 'stand') v.senden(WERKZEUGE[werkzeug].stand(raeume.get(v.raum)[werkzeug], akteur(v)));
       else if (m.an === 'alle' || v !== absender) v.senden(m.nachricht);
     }
   }
 }
 
-function wandNachricht(v, ip, nachricht) {
-  const r = raeume.get(v.raum);
-  if (!r) return v.senden({ typ: 'wand-fehler', text: 'Dieser Raum ist nicht geöffnet – bitte die Lehrkraft fragen.' });
-  r.wand ??= neueWand();
+function werkzeugNachricht(v, ip, werkzeug, nachricht) {
+  const r = raeume.get(v.raum), regeln = WERKZEUGE[werkzeug];
+  const fehler = angaben => v.senden({ typ: `${werkzeug}-fehler`, ...angaben });
+  if (!r) return fehler({ text: 'Dieser Raum ist nicht geöffnet – bitte die Lehrkraft fragen.' });
+  r[werkzeug] ??= regeln.neu();
   r.zuletzt = Date.now();
-  if (nachricht.typ === 'wand-abo') {
-    v.wandAbo = true;
-    return v.senden(wandStand(r.wand, akteur(v)));
+  if (nachricht.typ === `${werkzeug}-abo`) {
+    (v.abos ??= new Set()).add(werkzeug);
+    return v.senden(regeln.stand(r[werkzeug], akteur(v)));
   }
-  if (nachricht.typ === 'wand-karte' && v.rolle === 'schueler'
+  if (nachricht.typ === `${werkzeug}-karte` && v.rolle === 'schueler'
     && (zuViele('karte-geraet', v.geraet, LIMITS.KARTEN_PRO_MINUTE) || zuViele('karte-ip', ip, LIMITS.KARTEN_PRO_MINUTE * 3))) {
-    return v.senden({ typ: 'wand-fehler', text: 'Zu viele Kärtchen auf einmal – bitte kurz warten.', id: nachricht.karte?.id });
+    return fehler({ text: 'Zu viele Kärtchen auf einmal – bitte kurz warten.', id: nachricht.karte?.id });
   }
-  const ergebnis = wandAnwenden(r.wand, akteur(v), nachricht);
+  const ergebnis = regeln.anwenden(r[werkzeug], akteur(v), nachricht);
   if (ergebnis.fehler !== undefined) {
-    if (ergebnis.fehler) v.senden({ typ: 'wand-fehler', text: ergebnis.fehler, zurueck: ergebnis.zurueck, id: nachricht.id ?? nachricht.karte?.id });
+    if (ergebnis.fehler) fehler({ text: ergebnis.fehler, zurueck: ergebnis.zurueck, id: nachricht.id ?? nachricht.karte?.id });
     return;
   }
-  wandVerteilen(v, ergebnis.meldungen);
+  werkzeugVerteilen(v, werkzeug, ergebnis.meldungen);
 }
 
 // ---------------- Live-Steuerung: ein Schülergerät steuert die Simulation am Beamer

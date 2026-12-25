@@ -22,6 +22,9 @@ button:hover { background: #f0f4f8; }
 .klein { font-size: 0.85rem; color: var(--grau); }
 body:not(.ist-lehrer) .nur-lehrer { display: none !important; }
 body:not(.ist-schueler) .nur-schueler { display: none !important; }
+body:not([data-reiter="wand"]) .nur-wand { display: none !important; }
+body:not([data-reiter="waage"]) .nur-waage { display: none !important; }
+.unsichtbar { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Kopfleiste */
 .leiste {
@@ -29,7 +32,10 @@ body:not(.ist-schueler) .nur-schueler { display: none !important; }
   padding: calc(6px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 6px calc(12px + env(safe-area-inset-left));
   background: #fff; border-bottom: 1px solid var(--linie);
 }
-.leiste h1 { margin: 0; font-size: 1.2rem; }
+.leiste h1 { margin: 0; }
+.reiter { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: #e9edf1; }
+.reiter button { border-color: transparent; background: transparent; font-weight: 600; color: var(--grau); }
+.reiter button[aria-current] { background: #fff; border-color: #9aa7b4; color: var(--blau); }
 .status { padding: 2px 10px; border-radius: 12px; background: #e8f5e9; color: var(--gruen); font-weight: 600; font-size: 0.85rem; }
 .status.aus { background: #fdecea; color: var(--rot); }
 .abstand { flex: 1; }
@@ -120,6 +126,83 @@ body.ist-lehrer .flaeche .linie-treffer { pointer-events: stroke; }
 @media (max-width: 760px) {
   .schreiben { flex-wrap: wrap; }
   .farben { width: 100%; }
-  .leiste h1 { font-size: 1.05rem; }
+  .reiter button { padding: 8px 10px; }
+  .auswahl-text { flex-basis: 100%; }
   .zoom { bottom: calc(160px + env(safe-area-inset-bottom)); }
+}
+
+/* Argumentationswaage */
+.waage { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; background: #f4f6f8; }
+.frage { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 8px 16px 4px; }
+.frage h2 { margin: 0; font-size: clamp(1.15rem, 2.6vw, 2rem); line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.frage h2.leer { color: var(--grau); font-weight: 500; }
+.frage input { flex: 1; min-width: 0; max-width: 900px; min-height: 48px; padding: 8px 12px; border: 1px solid #9aa7b4; border-radius: 8px; font-size: 1.2rem; }
+
+.buehne { position: relative; z-index: 1; flex: 1; min-height: 0; }
+.waage-bild { position: absolute; inset: 0; width: 100%; height: 100%; }
+.waage-bild path { fill: none; stroke-linecap: round; }
+.saeule { stroke: #8494a3; stroke-width: 9; }
+.seile { stroke: #9aa7b4; stroke-width: 2; }
+.balken { stroke: #37474f; stroke-width: 11; }
+.drehpunkt { fill: #f9a825; stroke: #37474f; stroke-width: 4; }
+.halt { position: absolute; left: 0; top: 0; }
+.schale-karten {
+  position: absolute; left: 0; right: 0; bottom: 6px; padding: 6px 8px;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 0.45em;
+}
+.schale-karten.voll { overflow-y: auto; }
+.schale-name {
+  position: absolute; left: 0; right: 0; top: calc(100% - 4px); padding: 3px 12px 5px; border-radius: 6px 6px 26px 26px;
+  color: #fff; font-weight: 600; text-align: center; font-size: 1.1rem;
+}
+.schale-name strong { margin-left: 6px; font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.pro .schale-name { background: var(--gruen); }
+.contra .schale-name { background: #b23c17; }
+.halt.ziel::before { content: ""; position: absolute; inset: 22% 0 0; border-radius: 12px; background: rgba(29, 79, 145, 0.12); outline: 3px dashed var(--blau); }
+.waage-ergebnis { position: absolute; left: 50%; top: 2px; transform: translateX(-50%); margin: 0; white-space: nowrap; padding: 2px 10px; border-radius: 12px; background: #fff; font-weight: 600; font-size: 0.95rem; }
+.waage-ergebnis:empty { display: none; }
+
+.ablage { flex: none; min-height: 92px; max-height: 30%; display: flex; flex-direction: column; justify-content: center; border-top: 2px dashed #b4bfca; background: #e9edf1; }
+.ablage.ziel { background: #d6e2f1; }
+.ablage p { margin: 0; padding: 8px 16px; text-align: center; }
+.ablage-karten { display: flex; align-items: center; gap: 10px; overflow-x: auto; padding: 8px 14px; }
+.ablage-karten:empty { display: none; }
+.ablage-karten .argument { flex: none; }
+
+.argument {
+  width: 10.5em; padding: 0.45em 0.6em 0.35em; border-radius: 6px; background: var(--gelb); box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  line-height: 1.25; overflow-wrap: anywhere; cursor: pointer; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.pro .argument { background: var(--karte-gruen); }
+.contra .argument { background: var(--orange); }
+.argument.beweglich { cursor: grab; touch-action: none; }
+.ablage-karten .argument.beweglich { touch-action: pan-x; }   /* seitlich wischen blättert, nach oben ziehen legt auf */
+.schale-karten.voll .argument.beweglich { touch-action: pan-y; }   /* volle Schale: hoch/runter wischen blättert, seitlich ziehen nimmt herunter */
+.argument[aria-pressed="true"] { outline: 3px solid var(--blau); outline-offset: 2px; }
+.argument.wird-gezogen { opacity: 0.35; }
+.argument.geist { position: fixed; left: 0; top: 0; z-index: 50; pointer-events: none; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35); }
+.argument-fuss { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.5em; margin-top: 0.2em; font-size: 0.78em; color: rgba(0, 0, 0, 0.65); }
+.argument-gewicht { letter-spacing: 0.05em; white-space: nowrap; }
+.argument-name { font-style: italic; }
+
+.auswahl {
+  position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 9; width: max-content; max-width: calc(100% - 16px);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; padding: 8px 10px;
+  background: #fff; border-radius: 12px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+}
+.auswahl-text { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+.auswahl-gewicht { display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+.auswahl button:disabled { opacity: 0.4; cursor: default; }
+.gewicht-wahl { display: flex; align-items: center; gap: 4px; }
+.gewicht-wahl button { width: 44px; padding: 0; font-weight: 600; }
+.gewicht-wahl button[aria-pressed="true"] { background: var(--blau); border-color: var(--blau); color: #fff; }
+
+@media (max-width: 1000px) {
+  #waageSchreiben { flex-wrap: wrap; }
+  #waageSchreiben textarea { flex-basis: 100%; }
+  #waageSchreiben .schreiben-rechts { flex: 1; justify-content: flex-end; }
+}
+@media (max-width: 560px) {
+  .gewicht-wahl button { width: 38px; }
+  .name { width: 110px; }
 }
