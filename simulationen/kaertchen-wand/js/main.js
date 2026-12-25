@@ -324,7 +324,8 @@ if (!rolle) {
 } else {
   entwuerfeLaden();
   w.lehrer = rolle === 'lehrer';
-  if (w.lehrer) setLinkUrl(adresseFuer());
+  // Erst mit „willkommen“ ist die Adresse des Laptops im WLAN bekannt – vorher stünde localhost im QR-Code
+  if (w.lehrer) aufNachricht('willkommen', () => setLinkUrl(adresseFuer()));
   aufStatus(offen => {
     online = offen;
     if (offen) senden({ typ: 'wand-abo' });
