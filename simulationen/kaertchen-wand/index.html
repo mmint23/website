@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+  <title>Kärtchen-Wand</title>
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="leiste">
+    <h1>Kärtchen-Wand</h1>
+    <span class="status" id="status"></span>
+    <span class="klein" id="anzahl"></span>
+    <span class="klein nur-lehrer" id="online"></span>
+    <span class="abstand"></span>
+    <div class="werkzeuge">
+      <button type="button" id="qr" class="nur-lehrer haupt">QR-Code für die Schüler</button>
+      <button type="button" id="sortieren" class="nur-lehrer schalter" aria-pressed="false">Sortieren: nur ich</button>
+      <button type="button" id="verbinden" class="schalter" aria-pressed="false" title="Zwei Kärtchen nacheinander antippen">🔗 Verbinden</button>
+      <button type="button" id="alleFreigeben" class="haupt" hidden>Alle freigeben</button>
+      <details class="menue nur-lehrer">
+        <summary>Mehr …</summary>
+        <div class="menue-inhalt">
+          <button type="button" id="lehrerQr">Lehrerseite auf dem iPad öffnen (QR)</button>
+          <button type="button" id="speichern">Wand als Datei speichern</button>
+          <label class="knopf">Gespeicherte Wand laden <input type="file" id="laden" accept=".json,application/json" hidden /></label>
+          <button type="button" id="leeren" class="gefahr">Alles entfernen</button>
+        </div>
+      </details>
+      <button class="laser-btn" data-laser type="button" aria-pressed="false" title="Mit Apple Pencil oder Maus markieren (Taste L)">Laserpointer</button>
+    </div>
+  </header>
+
+  <p class="einzel-hinweis" id="einzelHinweis" hidden>Einzelgerät-Modus: Die Kärtchen bleiben auf diesem Gerät. Gemeinsam
+    mit der Klasse geht es nur über den Laptop-Server (im Ordner <code>website</code>: <code>npm start</code>, dann
+    <code>http://localhost:8080/lehrer/kaertchen-wand</code>).</p>
+  <p class="hinweis-verbinden" id="hinweisVerbinden" hidden>Verbinden: zwei Kärtchen nacheinander antippen. Eine Linie antippen entfernt sie.</p>
+  <button type="button" id="wiederherstellen" class="wiederherstellen" hidden></button>
+
+  <main class="flaeche" id="flaeche" aria-label="Wand mit Kärtchen – ziehen verschiebt, zwei Finger zoomen"></main>
+
+  <div class="zoom">
+    <button type="button" id="zoomAus" aria-label="Verkleinern">−</button>
+    <button type="button" id="allesZeigen">Alles zeigen</button>
+    <button type="button" id="zoomEin" aria-label="Vergrößern">+</button>
+  </div>
+
+  <form class="schreiben" id="schreiben" autocomplete="off">
+    <div class="farben" id="farben" role="group" aria-label="Farbe des Kärtchens"></div>
+    <textarea id="text" rows="2" maxlength="200" aria-label="Text des Kärtchens"></textarea>
+    <div class="schreiben-rechts">
+      <input id="name" class="name nur-schueler" maxlength="30" placeholder="Name (freiwillig)" aria-label="Name (freiwillig)" />
+      <button type="submit" class="haupt" id="ablegen">Ablegen</button>
+      <button type="button" id="abbrechen" hidden>Abbrechen</button>
+    </div>
+  </form>
+
+  <p class="meldung" id="meldung" role="status" hidden></p>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
