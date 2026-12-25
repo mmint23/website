@@ -37,12 +37,29 @@ ordnet sie, zum Beispiel als Mindmap um ein Thema-Kärtchen.
 **Ohne Server** (z. B. auf GitHub Pages) läuft die Seite im **Einzelgerät-Modus**: Alles bleibt auf diesem Gerät.
 Das ist gut zum Vorbereiten oder Ausprobieren.
 
+## Reiter „Argumentationswaage“
+
+Argumente zu einer Frage sammeln, gewichten und abwägen. Der Balken neigt sich zur schwereren Seite.
+
+1. Oben auf **Argumentationswaage** wechseln und das **Thema festlegen**. Der **QR-Code** führt jetzt direkt zur Waage
+   (gleicher Raum wie die Wand; wer schon verbunden ist, tippt oben auf den Reiter).
+2. **Schüler** schreiben ein Argument, wählen ein **Gewicht von 1 bis 5** und geben es frei. Es erscheint in der
+   Ablage unter der Waage.
+3. **Lehrkraft** zieht es auf **Pro** oder **Contra** (oder antippen und **Auf Pro** / **Auf Contra**), zurück in die
+   Ablage geht genauso.
+4. **Gewicht ändern:** Argument antippen, dann − oder +. Das dürfen, wer es geschrieben hat, und die Lehrkraft.
+   Schwerere Argumente sind größer.
+
+Wand und Waage haben getrennte Kärtchen. Speichern, Laden und Entfernen unter **Mehr …** gelten für den Reiter, der
+gerade offen ist.
+
 ## Aufbau
 
 ```
 js/main.js      Rollen, Senden und Empfangen, Entwürfe, Schreibleiste, Werkzeuge der Lehrkraft, Einzelgerät-Modus
 js/flaeche.js   Darstellung: Kärtchen, Linien, Verschieben (sofort unter dem Finger, an andere höchstens alle 40 ms,
                 dort weiches Gleiten), Fläche verschieben und zoomen, freier Platz für neue Kärtchen
+js/waage.js     Reiter Argumentationswaage: Ablage und Schalen, Ziehen, Neigung des Balkens, Gewichte
 ```
 
 Regeln und Zustand: [`gemeinsam/wand/`](../../gemeinsam/wand/README.md). Server: `server/server.js` (Abschnitt

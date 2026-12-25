@@ -7,6 +7,8 @@ Anders als die Abgabe (Schüler → Lehrkraft) und die Live-Steuerung (ein Gerä
 - `wand.js`: der Zustand (Kärtchen, Linien, Einstellung „wer darf sortieren“) und die Regeln als reine Funktion
   `anwenden(wand, akteur, nachricht)`. Dieselbe Datei läuft auf dem Abgabe-Server und im Browser, z. B. im
   Einzelgerät-Modus ohne Server. Tests: `tests/wand.test.mjs`.
+- `waage.js`: dasselbe Muster für die Argumentationswaage (Thema, Argumente mit Gewicht, Neigung). Nachrichten beginnen
+  mit `waage-`. Tests: `tests/waage.test.mjs`.
 - **Server** (`server/server.js`):
   - Er hält die Wand je Raum im Arbeitsspeicher.
   - Er prüft jede Änderung mit `anwenden` und reicht sie an alle Geräte weiter, die mit `wand-abo` dabei sind.
@@ -25,12 +27,16 @@ Anders als die Abgabe (Schüler → Lehrkraft) und die Live-Steuerung (ein Gerä
 | verbinden | bei „Sortieren: alle dürfen“ | ja |
 | Sortieren freigeben, leeren, laden | nein | ja |
 
+**Argumentationswaage:** Schüler geben Argumente frei (höchstens 20 je Gerät) und ändern Text und Gewicht der eigenen.
+Auflegen, Thema, Leeren und Laden darf nur die Lehrkraft; sie kann auch jedes Gewicht ändern und jedes Argument
+entfernen.
+
 **Festhalten beim Verschieben:** Wer ein Kärtchen greift, hält es fest (`wand-greifen`). Ein Zweiter wird abgewiesen
 und sein Kärtchen springt zurück. Die Sperre endet beim Loslassen, 8 s nach der letzten Bewegung oder wenn das Gerät
 die Verbindung verliert.
 
 ## Ein neues Werkzeug darauf bauen
 
-Neue Nachrichtentypen und Regeln in `wand.js` (bzw. einer eigenen Datei nach demselben Muster) ergänzen. Ein
-Werkzeug braucht dann nur noch seine eigene Oberfläche: Es schickt `wand-…`-Nachrichten über
+Eine eigene Datei nach dem Muster von `waage.js` anlegen und in `server/server.js` unter `WERKZEUGE` eintragen. Ein
+Werkzeug braucht dann nur noch seine eigene Oberfläche: Es schickt seine Nachrichten über
 `gemeinsam/verbindung.js` und zeichnet, was zurückkommt.

@@ -9,23 +9,30 @@
 </head>
 <body>
   <header class="leiste">
-    <h1>Kärtchen-Wand</h1>
+    <h1 class="unsichtbar">Kärtchen-Wand und Argumentationswaage</h1>
+    <nav class="reiter" aria-label="Werkzeug wählen">
+      <button type="button" data-reiter-knopf="wand">Kärtchen-Wand</button>
+      <button type="button" data-reiter-knopf="waage">Argumentationswaage</button>
+    </nav>
     <span class="status" id="status"></span>
-    <span class="klein" id="anzahl"></span>
+    <span class="klein nur-wand" id="anzahl"></span>
     <span class="klein nur-lehrer" id="online"></span>
     <span class="abstand"></span>
     <div class="werkzeuge">
       <button type="button" id="qr" class="nur-lehrer haupt">QR-Code für die Schüler</button>
-      <button type="button" id="sortieren" class="nur-lehrer schalter" aria-pressed="false">Sortieren: nur ich</button>
-      <button type="button" id="verbinden" class="schalter" aria-pressed="false" title="Zwei Kärtchen nacheinander antippen">🔗 Verbinden</button>
-      <button type="button" id="alleFreigeben" class="haupt" hidden>Alle freigeben</button>
+      <button type="button" id="sortieren" class="nur-lehrer nur-wand schalter" aria-pressed="false">Sortieren: nur ich</button>
+      <button type="button" id="verbinden" class="nur-wand schalter" aria-pressed="false" title="Zwei Kärtchen nacheinander antippen">🔗 Verbinden</button>
+      <button type="button" id="alleFreigeben" class="nur-wand haupt" hidden>Alle freigeben</button>
       <details class="menue nur-lehrer">
         <summary>Mehr …</summary>
         <div class="menue-inhalt">
           <button type="button" id="lehrerQr">Lehrerseite auf dem iPad öffnen (QR)</button>
-          <button type="button" id="speichern">Wand als Datei speichern</button>
-          <label class="knopf">Gespeicherte Wand laden <input type="file" id="laden" accept=".json,application/json" hidden /></label>
-          <button type="button" id="leeren" class="gefahr">Alles entfernen</button>
+          <button type="button" id="speichern" class="nur-wand">Wand als Datei speichern</button>
+          <label class="knopf nur-wand">Gespeicherte Wand laden <input type="file" id="laden" accept=".json,application/json" hidden /></label>
+          <button type="button" id="leeren" class="gefahr nur-wand">Alles entfernen</button>
+          <button type="button" id="waageSpeichern" class="nur-waage">Waage als Datei speichern</button>
+          <label class="knopf nur-waage">Gespeicherte Waage laden <input type="file" id="waageLaden" accept=".json,application/json" hidden /></label>
+          <button type="button" id="waageLeeren" class="gefahr nur-waage">Thema und alle Argumente entfernen</button>
         </div>
       </details>
       <button class="laser-btn" data-laser type="button" aria-pressed="false" title="Mit Apple Pencil oder Maus markieren (Taste L)">Laserpointer</button>
@@ -35,24 +42,83 @@
   <p class="einzel-hinweis" id="einzelHinweis" hidden>Einzelgerät-Modus: Die Kärtchen bleiben auf diesem Gerät. Gemeinsam
     mit der Klasse geht es nur über den Laptop-Server (im Ordner <code>website</code>: <code>npm start</code>, dann
     <code>http://localhost:8080/lehrer/kaertchen-wand</code>).</p>
-  <p class="hinweis-verbinden" id="hinweisVerbinden" hidden>Verbinden: zwei Kärtchen nacheinander antippen. Eine Linie antippen entfernt sie.</p>
-  <button type="button" id="wiederherstellen" class="wiederherstellen" hidden></button>
+  <p class="hinweis-verbinden nur-wand" id="hinweisVerbinden" hidden>Verbinden: zwei Kärtchen nacheinander antippen. Eine Linie antippen entfernt sie.</p>
+  <button type="button" id="wiederherstellen" class="wiederherstellen nur-wand" hidden></button>
+  <button type="button" id="waageWiederherstellen" class="wiederherstellen nur-waage" hidden></button>
 
-  <main class="flaeche" id="flaeche" aria-label="Wand mit Kärtchen – ziehen verschiebt, zwei Finger zoomen"></main>
+  <main class="flaeche nur-wand" id="flaeche" aria-label="Wand mit Kärtchen – ziehen verschiebt, zwei Finger zoomen"></main>
 
-  <div class="zoom">
+  <div class="zoom nur-wand">
     <button type="button" id="zoomAus" aria-label="Verkleinern">−</button>
     <button type="button" id="allesZeigen">Alles zeigen</button>
     <button type="button" id="zoomEin" aria-label="Vergrößern">+</button>
   </div>
 
-  <form class="schreiben" id="schreiben" autocomplete="off">
+  <form class="schreiben nur-wand" id="schreiben" autocomplete="off">
     <div class="farben" id="farben" role="group" aria-label="Farbe des Kärtchens"></div>
     <textarea id="text" rows="2" maxlength="200" aria-label="Text des Kärtchens"></textarea>
     <div class="schreiben-rechts">
       <input id="name" class="name nur-schueler" maxlength="30" placeholder="Name (freiwillig)" aria-label="Name (freiwillig)" />
       <button type="submit" class="haupt" id="ablegen">Ablegen</button>
       <button type="button" id="abbrechen" hidden>Abbrechen</button>
+    </div>
+  </form>
+
+  <main class="waage nur-waage" id="waage">
+    <div class="frage" id="frageAnzeige">
+      <h2 id="frageText"></h2>
+      <button type="button" id="frageAendern" class="nur-lehrer"></button>
+    </div>
+    <form class="frage nur-lehrer" id="frageForm" autocomplete="off" hidden>
+      <input id="frageFeld" maxlength="160" placeholder="z. B. Sollen Handys in der Pause erlaubt sein?" aria-label="Frage oder Thema" />
+      <button type="submit" class="haupt">Übernehmen</button>
+      <button type="button" id="frageZu">Abbrechen</button>
+    </form>
+
+    <section class="buehne" id="buehne" aria-label="Waage">
+      <svg class="waage-bild" aria-hidden="true">
+        <path id="saeule" class="saeule" /><path id="seile" class="seile" /><path id="balken" class="balken" />
+        <circle id="drehpunkt" class="drehpunkt" r="11" />
+      </svg>
+      <div class="halt pro" id="haltPro">
+        <div class="schale-karten" id="schalePro"></div>
+        <div class="schale-name">Pro <strong id="summePro">0</strong></div>
+      </div>
+      <div class="halt contra" id="haltContra">
+        <div class="schale-karten" id="schaleContra"></div>
+        <div class="schale-name">Contra <strong id="summeContra">0</strong></div>
+      </div>
+      <p class="waage-ergebnis" id="waageErgebnis" role="status"></p>
+    </section>
+
+    <section class="ablage" id="ablageBereich" aria-label="Ablage">
+      <p class="klein" id="ablageLeer"></p>
+      <div class="ablage-karten" id="waageAblage"></div>
+    </section>
+
+    <div class="auswahl" id="waageAuswahl" role="group" aria-label="Ausgewähltes Argument" hidden>
+      <span class="auswahl-text" id="auswahlText"></span>
+      <span class="auswahl-gewicht">
+        <button type="button" id="leichter" aria-label="Leichter">−</button>
+        <span id="auswahlGewicht"></span>
+        <button type="button" id="schwerer" aria-label="Schwerer">+</button>
+      </span>
+      <button type="button" data-ort="pro">Auf Pro</button>
+      <button type="button" data-ort="contra">Auf Contra</button>
+      <button type="button" data-ort="ablage">In die Ablage</button>
+      <button type="button" id="argumentAendern">✎ Ändern</button>
+      <button type="button" id="argumentWeg" class="gefahr">Entfernen</button>
+      <button type="button" id="auswahlZu" aria-label="Auswahl schließen">×</button>
+    </div>
+  </main>
+
+  <form class="schreiben nur-waage" id="waageSchreiben" autocomplete="off">
+    <textarea id="waageText" rows="2" maxlength="160" placeholder="Argument schreiben …" aria-label="Text des Arguments"></textarea>
+    <div class="gewicht-wahl" id="gewichtWahl" role="group" aria-label="Gewicht des Arguments"><span class="klein">Gewicht</span></div>
+    <div class="schreiben-rechts">
+      <input id="waageName" class="name nur-schueler" maxlength="30" placeholder="Name (freiwillig)" aria-label="Name (freiwillig)" />
+      <button type="submit" class="haupt" id="waageAblegen">Freigeben</button>
+      <button type="button" id="waageAbbrechen" hidden>Abbrechen</button>
     </div>
   </form>
 
